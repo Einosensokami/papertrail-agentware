@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import sys
 import threading
+import time
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -311,6 +312,159 @@ class WebDashboardTests(unittest.TestCase):
         self.assertEqual(args.host, "127.0.0.1")
         self.assertEqual(args.port, 8765)
         self.assertTrue(args.open)
+
+        watch_args = cli.build_parser().parse_args(["watch", "--interval", "5"])
+        self.assertEqual(watch_args.command, "watch")
+        self.assertEqual(watch_args.interval, 5.0)
+
+    def test_agent_start_inbox_processing_and_kill_switch(self):
+        st, _, body = self._request("/api/agent/status", headers={"X-PaperTrail-Local": "1"})
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(body)["state"], "idle")
+
+        inbox_dir = self.state / "inbox"
+        inbox_dir.mkdir(parents=True, exist_ok=True)
+        (inbox_dir / "dropped.md").write_text(
+            "# Dropped Paper\nMethod: We propose an autonomous inbox watcher.\n",
+            encoding="utf-8",
+        )
+        start_body = json.dumps({"extraction_mode": "deterministic", "interval_seconds": 1.0}).encode("utf-8")
+        st, _, body = self._request(
+            "/api/agent/start",
+            method="POST",
+            headers={"Content-Type": "application/json", "X-PaperTrail-Local": "1"},
+            data=start_body,
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(body)["state"], "watching")
+
+        deadline = time.monotonic() + 3.0
+        while time.monotonic() < deadline:
+            _, _, sbody = self._request("/api/agent/status", headers={"X-PaperTrail-Local": "1"})
+            if json.loads(sbody)["files_processed"] == 1:
+                break
+            time.sleep(0.05)
+
+        st, _, stop_body = self._request(
+            "/api/agent/stop",
+            method="POST",
+            headers={"X-PaperTrail-Local": "1"},
+        )
+        self.assertEqual(st, 200)
+        stopped = json.loads(stop_body)
+        self.assertEqual(stopped["state"], "stopped")
+        self.assertEqual(stopped["files_processed"], 1)
+
+    def test_upload_model_assisted_uses_openai_transport_and_records_library(self):
+        from papertrail.documents.evidence import FIELDS
+        from papertrail.documents.model_adapter import ModelAssistedExtractor
+
+        def fake_openai(request_json: str, _timeout: float) -> str:
+            req = json.loads(request_json)
+            seg = req["segments"][0]
+            quote = "Synthetic natural language method description."
+            idx = seg["text"].find(quote)
+            fields = {name: {"state": "missing", "spans": []} for name in FIELDS}
+            fields["method"] = {
+                "state": "supported",
+                "spans": [{
+                    "document_digest": req["document_digest"],
+                    "source_id": req["source_id"],
+                    "source_url": req["source_url"],
+                    "locator": seg["locator"],
+                    "start": idx,
+                    "end": idx + len(quote),
+                    "quote": quote,
+                }],
+            }
+            return json.dumps({"fields": fields})
+
+        payload = json.dumps({
+            "extraction_mode": "model_assisted",
+            "files": [{
+                "name": "natural.txt",
+                "content": "Background text. Synthetic natural language method description. End.",
+            }],
+        }).encode("utf-8")
+
+        with patch.object(web, "build_openai_transports", return_value={"openai": fake_openai}):
+            st, _, body = self._request(
+                "/api/runs/upload",
+                method="POST",
+                headers={"Content-Type": "application/json", "X-PaperTrail-Local": "1"},
+                data=payload,
+            )
+        self.assertEqual(st, 200)
+        res = json.loads(body)
+        self.assertEqual(res["summary"]["extraction_mode"], "model_assisted")
+        self.assertTrue(any(ev["metrics"].get("used_model") is True for ev in res["events"]))
+
+        _, _, lib_body = self._request("/api/library", headers={"X-PaperTrail-Local": "1"})
+        lib = json.loads(lib_body)
+        self.assertEqual(lib["papers"][0]["extraction_mode"], "model_assisted")
+        self.assertEqual(lib["papers"][0]["fields"]["method"]["state"], "supported")
+        self.assertEqual(ModelAssistedExtractor.__name__, "ModelAssistedExtractor")
+
+    def test_session_openai_key_settings_ram_only_csrf_and_no_secret_echo(self):
+        secret = "sk-session-secret-key-12345"
+        for path in ("/api/settings/openai", "/api/settings/openai/clear"):
+            st, _, body = self._request(path, method="POST")
+            self.assertEqual(st, 403, path)
+            st, _, body = self._request(
+                path,
+                method="POST",
+                headers={"X-PaperTrail-Local": "1", "Origin": "https://attacker.example"},
+            )
+            self.assertEqual(st, 403, path)
+
+        headers = {"Content-Type": "application/json", "X-PaperTrail-Local": "1", "Origin": self.base_url}
+        for bad_payload in ({"api_key": "bad key with spaces"}, {"api_key": "sk-ok", "model": "bad model!"}, {"unknown": 1}):
+            st, _, _ = self._request(
+                "/api/settings/openai",
+                method="POST",
+                headers=headers,
+                data=json.dumps(bad_payload).encode("utf-8"),
+            )
+            self.assertEqual(st, 400)
+
+        st, _, body = self._request(
+            "/api/settings/openai",
+            method="POST",
+            headers=headers,
+            data=json.dumps({"api_key": secret, "model": "gpt-4.1-mini"}).encode("utf-8"),
+        )
+        self.assertEqual(st, 200)
+        text = body.decode("utf-8")
+        self.assertNotIn(secret, text)
+        res = json.loads(text)
+        self.assertEqual(res, {"openai_configured": True, "openai_model": "gpt-4.1-mini", "openai_source": "session"})
+
+        _, _, hbody = self._request("/api/health")
+        self.assertNotIn(secret, hbody.decode("utf-8"))
+        self.assertEqual(json.loads(hbody)["openai_source"], "session")
+
+        _, _, abody = self._request("/api/agent/status", headers={"X-PaperTrail-Local": "1"})
+        self.assertNotIn(secret, abody.decode("utf-8"))
+        self.assertEqual(json.loads(abody)["openai_source"], "session")
+
+        st, _, cbody = self._request("/api/settings/openai/clear", method="POST", headers=headers)
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(cbody)["openai_source"], "none")
+        self.assertFalse(json.loads(cbody)["openai_configured"])
+
+    def test_root_run_py_launcher_defaults_and_forwards_args(self):
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        import run as root_run
+
+        self.assertEqual(
+            root_run.resolve_argv([]),
+            ["serve", "--state-dir", "var/web-demo", "--port", "8765", "--open"],
+        )
+        self.assertEqual(
+            root_run.resolve_argv(["watch", "--interval", "5"]),
+            ["watch", "--interval", "5"],
+        )
 
 
 if __name__ == "__main__":

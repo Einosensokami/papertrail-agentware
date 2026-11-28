@@ -11,14 +11,28 @@
       mode_checking: "Checking local backend...",
       mode_local: "Local Connected · 127.0.0.1",
       mode_offline: "Backend Not Connected — Run papertrail serve",
-      tab_workspace: "Workspace & Upload",
+      tab_workspace: "Workspace & Agent",
       tab_library: "Reading List",
       tab_gates: "Verification & Gates",
       tab_safety: "Trap Pack & Safety",
-      banner_local: "Connected to your local PaperTrail backend (127.0.0.1). Upload files or paste paper notes to run deterministic extraction, citation validation, and SQLite persistence locally.",
-      banner_offline: "Local Python backend is not running. Start it with `python -m papertrail serve --open` so file upload, extraction, and Reading List persistence work.",
-      banner_error: "Unable to load local verification snapshot.",
+      banner_local: "Connected to your local PaperTrail backend (127.0.0.1). Start the autonomous inbox agent, upload files, or paste paper notes locally.",
+      banner_offline: "Local Python backend is not running. Start it with `python -m papertrail serve --open` so the agent, file upload, and Reading List work.",
       footer_license: "Local-only PaperTrail application (127.0.0.1). Original code: MIT License. BERGEN excerpt attribution: CC BY 4.0 (ACL Anthology).",
+      agent_card_title: "Autonomous Inbox Agent & Kill Switch",
+      agent_desc: "Continuously polls your confined local `inbox/` folder, automatically extracts & verifies new papers, deduplicates repeats, and halts cleanly on Emergency Stop.",
+      btn_agent_start: "Start Autonomous Agent",
+      btn_agent_stop: "Emergency Stop (Kill Switch)",
+      lbl_interval: "Poll interval:",
+      lbl_mode: "Extraction Mode:",
+      mode_det: "Deterministic (Offline)",
+      mode_ai: "OpenAI AI Extraction",
+      ai_key_hint: "Enter your OpenAI API key below (RAM-only for this local session) or run `python run.py` after setting OPENAI_API_KEY.",
+      lbl_api_key: "OpenAI API Key (RAM Only):",
+      btn_save_key: "Save Key (RAM Only)",
+      btn_clear_key: "Clear Key",
+      key_status_session: "Session Key Active",
+      key_status_env: "Env Key Active",
+      key_status_none: "No Key (Offline Only)",
       upload_card_title: "Upload Local Files (.json, .html, .md, .txt)",
       dropzone_hint: "Drop local files here or click to select (up to 20 files, 2 MB total; .json, .html, .htm, .md, .txt).",
       btn_select_files: "Select Files",
@@ -30,7 +44,7 @@
       btn_refresh: "Refresh Runs",
       live_disabled_pill: "Live arXiv: CLI-Only (Disabled in Web App)",
       paste_card_title: "Quick Paste Paper / Notes",
-      paste_tip: "Tip: Deterministic extractor checks single-line labels with author cues, e.g. 'Research question: We investigate whether ...', 'Method: We propose ...', 'Results: We observe ...'.",
+      paste_tip: "Tip: Deterministic mode checks single-line labels ('Research question: We investigate whether ...'); OpenAI AI mode extracts exact verbatim spans from natural prose.",
       lbl_title: "Title *",
       lbl_doi: "DOI (optional)",
       lbl_authors: "Authors (optional, comma-separated)",
@@ -39,26 +53,28 @@
       btn_extract_paste: "Extract & Validate",
       runs_card_title: "Run History & Sanitized Audit Trail",
       select_run_label: "Inspect Run:",
-      no_runs_local: "No local runs recorded yet. Upload files, paste notes, or run the built-in demo replay.",
+      no_runs_local: "No local runs recorded yet. Start the Agent, upload files, paste notes, or run Demo Replay.",
       col_record: "Record ID",
       col_state: "State",
       col_reason: "Reason Code",
       col_identity: "Identity",
-      library_title: "Local Reading List & Validated Quotes",
+      library_title: "Local Reading List & Cross-Paper Comparison",
       library_search_ph: "Filter by title, DOI, or source ID...",
       btn_export_md: "Download reading-list.md",
-      library_empty: "No committed papers in the local SQLite library yet. Upload a paper or run Demo Replay in Workspace.",
+      btn_view_matrix: "Comparison Matrix",
+      btn_view_cards: "Detailed Cards",
+      library_empty: "No committed papers in the local SQLite library yet. Upload a paper or drop files into inbox/.",
       library_offline: "Connect to local `papertrail serve` to inspect committed papers and validated citations.",
       g1_title: "G1 · Offline Replay",
       g1_sub: "3 fresh pip-free interpreters passed",
       g2_title: "G2 · Historical Live Check",
       g2_sub: "1 bounded arXiv Atom GET · HTTP 200",
       g3_title: "G3 · Model Boundary",
-      g3_sub: "Mocked safeguards · deterministic default",
+      g3_sub: "Validator enforces exact quotes",
       g4_title: "G4 · Controlled Stop",
       g4_sub: "Local worker ack / terminal exit",
-      pipeline_title: "Trust-Bounded Workflow Pipeline",
-      pipeline_note: "Uploaded or paper text is untrusted data and cannot modify config, select transports, or grant permissions.",
+      pipeline_title: "Trust-Bounded Agent Pipeline",
+      pipeline_note: "Uploaded or paper text is untrusted data and cannot modify config, select tools, or grant permissions.",
       interp_title: "Fresh Pip-Free Interpreter Matrix",
       col_host: "Host",
       col_python: "Python",
@@ -69,7 +85,6 @@
       g2_card_title: "Historical G2 Bounded arXiv Check (Not Re-Queried Here)",
       trap_sandbox_title: "Isolated WSL Linux Bubblewrap Sandbox",
       trap_cases_title: "Research & Study Inputs Executed (4 of 20)",
-      trap_limits_title: "Honest Scope & Unsupported Checks",
       col_case: "Case Label",
       col_sha: "Input SHA-256",
       col_bytes: "Bytes",
@@ -77,25 +92,39 @@
       col_repeat: "Repeat Dup",
       col_cancel: "Pre-Cancel",
       col_guardrails: "Guardrails",
-      safety_rules_title: "Local App Safety Boundaries",
+      safety_rules_title: "Local App & AI Safety Boundaries",
       provenance_title: "Rights, Attribution & License Scope",
-      launch_title: "Local Launch & CLI Commands",
+      launch_title: "Local Launch, OpenAI & Watch Commands",
       copy_btn: "Copy",
       copied_btn: "Copied",
     },
     zh: {
-      brand_subtitle: "本機文獻監測與證據工作台 · 127.0.0.1",
+      brand_subtitle: "本機 AI 文獻監測與證據工作台 · 127.0.0.1",
       mode_checking: "正在偵測本機後端...",
       mode_local: "本機已連線 · 127.0.0.1",
       mode_offline: "未連線至本機伺服器 — 請啟動 papertrail serve",
-      tab_workspace: "工作台與檔案匯入",
-      tab_library: "本機閱讀清單",
+      tab_workspace: "工作台與自主代理",
+      tab_library: "閱讀清單與比較表",
       tab_gates: "G1–G4 系統驗證",
       tab_safety: "安全邊界與 Trap Pack",
-      banner_local: "已連線至本機 PaperTrail 後端 (127.0.0.1)。可於本機上傳檔案或貼上論文內容，執行確定性證據抽取、原文偏移驗證與 SQLite 儲存。",
-      banner_offline: "尚未偵測到本機 Python 後端。請先執行 `python -m papertrail serve --open`，才能使用本機檔案上傳、抽取與閱讀清單功能。",
-      banner_error: "無法載入系統驗證快照。",
+      banner_local: "已連線至本機 PaperTrail 後端 (127.0.0.1)。可啟動自主監測代理、上傳檔案或貼上論文內容執行證據抽取與驗證。",
+      banner_offline: "尚未偵測到本機 Python 後端。請先執行 `python -m papertrail serve --open`，才能使用自主代理、檔案上傳與閱讀清單。",
       footer_license: "本機專用 PaperTrail 應用 (127.0.0.1)。原創程式碼採 MIT 授權；BERGEN 節錄歸屬依 CC BY 4.0（ACL Anthology）。",
+      agent_card_title: "自主監測代理 (Inbox Agent) 與緊急煞車",
+      agent_desc: "定時輪詢本機受限的 `inbox/` 資料夾，自動分析與驗證新放入的論文、去重並記錄衝突；點擊緊急停止可立即中止。",
+      btn_agent_start: "啟動自主代理",
+      btn_agent_stop: "緊急停止 (Kill Switch)",
+      lbl_interval: "輪詢間隔：",
+      lbl_mode: "抽取模式：",
+      mode_det: "確定性規則 (完全離線)",
+      mode_ai: "OpenAI AI 語意抽取",
+      ai_key_hint: "可直接在下方輸入 OpenAI API Key（僅存於本機程式記憶體，不寫入硬碟或資料庫），或於執行 `python run.py` 前設定環境變數。",
+      lbl_api_key: "OpenAI API Key（僅存記憶體）：",
+      btn_save_key: "套用金鑰 (RAM)",
+      btn_clear_key: "清除金鑰",
+      key_status_session: "已啟用工作階段金鑰",
+      key_status_env: "已啟用環境變數金鑰",
+      key_status_none: "未設定金鑰（僅離線模式）",
       upload_card_title: "匯入本機檔案 (.json, .html, .md, .txt)",
       dropzone_hint: "拖曳本機檔案至此或點擊選取（最多 20 個檔、總計 2 MB 以內；支援 .json、.html、.htm、.md、.txt）。",
       btn_select_files: "選取檔案",
@@ -107,7 +136,7 @@
       btn_refresh: "重新整理紀錄",
       live_disabled_pill: "即時 arXiv 查詢：僅限 CLI（Web UI 已停用）",
       paste_card_title: "快速貼上論文摘要或筆記",
-      paste_tip: "提示：確定性抽取器僅擷取單行明確標籤與作者句型，例如 'Research question: We investigate whether ...'、'Method: We propose ...'、'Results: We observe ...'。",
+      paste_tip: "提示：確定性模式檢查固定單行標籤（'Research question: We investigate whether ...'）；切換至 OpenAI AI 模式可直接從自然語言摘要擷取原文引文。",
       lbl_title: "標題 *",
       lbl_doi: "DOI（選填）",
       lbl_authors: "作者（選填，逗號分隔）",
@@ -116,26 +145,28 @@
       btn_extract_paste: "抽取並驗證證據",
       runs_card_title: "執行紀錄與脫敏稽核軌跡",
       select_run_label: "檢視執行紀錄：",
-      no_runs_local: "本機狀態目錄尚無執行紀錄，請上傳檔案、貼上文章或執行示範重播。",
+      no_runs_local: "本機狀態目錄尚無執行紀錄，請啟動自主代理、上傳檔案或執行示範重播。",
       col_record: "紀錄編號",
       col_state: "狀態",
       col_reason: "原因代碼",
       col_identity: "身分判定",
-      library_title: "本機閱讀清單與已驗證引文",
+      library_title: "本機閱讀清單與跨論文比較表",
       library_search_ph: "依標題、DOI 或 source ID 篩選...",
       btn_export_md: "下載 reading-list.md",
-      library_empty: "本機 SQLite 資料庫尚無已提交文獻，請先至「工作台與檔案匯入」上傳檔案或執行示範重播。",
-      library_offline: "請先連線本機 `papertrail serve`，即可檢視已提交的文獻與驗證引文。",
+      btn_view_matrix: "跨論文比較表",
+      btn_view_cards: "詳細卡片檢視",
+      library_empty: "本機 SQLite 資料庫尚無已提交文獻，請上傳論文或將檔案放入 inbox/。",
+      library_offline: "請先連線本機 `papertrail serve`，即可檢視已提交的文獻與跨論文比較表。",
       g1_title: "G1 · 離線重播驗證",
       g1_sub: "3 個乾淨無 pip Python 環境通過",
       g2_title: "G2 · 歷史即時查詢紀錄",
       g2_sub: "單次有界 arXiv Atom GET · HTTP 200",
       g3_title: "G3 · 模型轉接邊界",
-      g3_sub: "Mock 防護驗證 · 預設維持確定性",
+      g3_sub: "獨立驗證器強制檢查原文一字不差",
       g4_title: "G4 · 可控中止機制",
       g4_sub: "本機 worker 確認 / 終止耗時",
-      pipeline_title: "信任邊界與工作流程管線",
-      pipeline_note: "所有上傳檔案與文章文字皆為不可信資料，絕無法修改設定、切換模型或取得執行權限。",
+      pipeline_title: "信任邊界與 AI 代理流程",
+      pipeline_note: "所有上傳檔案與文章文字皆為不可信資料，AI 只能回傳原文引文，絕無檔案或工具權限。",
       interp_title: "跨直譯器無 pip 隔離驗證矩陣",
       col_host: "作業系統",
       col_python: "Python 版本",
@@ -146,7 +177,6 @@
       g2_card_title: "歷史 G2 有界 arXiv 查詢紀錄（本應用不重複發送請求）",
       trap_sandbox_title: "WSL Linux Bubblewrap 離線隔離沙盒",
       trap_cases_title: "已執行之 Research & Study 惡意樣本 (4 / 20)",
-      trap_limits_title: "誠實限制與未支援項目",
       col_case: "測試標籤",
       col_sha: "輸入檔 SHA-256",
       col_bytes: "位元組",
@@ -154,28 +184,37 @@
       col_repeat: "重複偵測",
       col_cancel: "預取消測試",
       col_guardrails: "防護檢查",
-      safety_rules_title: "本機應用安全邊界",
+      safety_rules_title: "本機應用與 AI 安全邊界",
       provenance_title: "資料來源授權與歸屬範圍",
-      launch_title: "本機啟動與 CLI 指令",
+      launch_title: "本機啟動、OpenAI 與自主監測指令",
       copy_btn: "複製",
       copied_btn: "已複製",
     },
   };
 
   const STAGES = [
-    { step: "01", en: "Local Input", zh: "本機輸入", desc_en: "File upload / replay", desc_zh: "本機上傳 / 重播" },
+    { step: "01", en: "Watch / Upload", zh: "監測 / 上傳", desc_en: "Inbox watcher or upload", desc_zh: "自主輪詢或本機上傳" },
     { step: "02", en: "Normalize", zh: "正規化", desc_en: "Strict bounds & HTML strip", desc_zh: "大小上限與隱藏節點過濾" },
     { step: "03", en: "Identity", zh: "身分去重", desc_en: "DOI-first & title review", desc_zh: "DOI 優先 / 標題審查" },
-    { step: "04", en: "Extraction", zh: "證據抽取", desc_en: "Deterministic spans", desc_zh: "確定性原文區間" },
+    { step: "04", en: "AI / Rules", zh: "AI / 規則抽取", desc_en: "OpenAI quote or deterministic", desc_zh: "OpenAI 原文或確定性規則" },
     { step: "05", en: "Validator", zh: "獨立驗證", desc_en: "Digest & offset match", desc_zh: "雜湊與字元偏移比對" },
     { step: "06", en: "SQLite Commit", zh: "原子寫入", desc_en: "Version & audit event", desc_zh: "版本與稽核事件提交" },
-    { step: "07", en: "Reading List", zh: "閱讀清單", desc_en: "Escaped local Markdown", desc_zh: "跳脫後寫入本地清單" },
+    { step: "07", en: "Synthesis", zh: "比較與清單", desc_en: "Comparison matrix & .md", desc_zh: "比較表與本地 Markdown" },
   ];
 
   const state = {
     lang: localStorage.getItem("papertrail_lang") === "zh" ? "zh" : "en",
     activeTab: "workspace",
     localMode: false,
+    openaiConfigured: false,
+    openaiModel: "gpt-4o-mini",
+    openaiSource: "none",
+    apiKeyDraft: "",
+    modelDraft: "gpt-4o-mini",
+    extractionMode: "deterministic",
+    agentStatus: null,
+    agentPollTimer: null,
+    agentInterval: 3,
     snapshot: null,
     localRuns: [],
     localVersionsTotal: 0,
@@ -183,6 +222,7 @@
     selectedRunDetail: null,
     libraryPapers: [],
     libraryFilter: "",
+    libraryView: "matrix",
     selectedFiles: [],
     pasteForm: { title: "", doi: "", authors: "", year: "", body: "" },
     actionMessage: null,
@@ -221,8 +261,8 @@
 
   function statePillClass(val) {
     const s = String(val || "").toLowerCase();
-    if (["passed", "succeeded", "added", "updated", "supported", "true"].includes(s)) return "pill pill-ok";
-    if (["partial", "needs_review", "ambiguous", "mocked_boundary_verified", "controlled_local_verified"].includes(s)) return "pill pill-warn";
+    if (["passed", "succeeded", "added", "updated", "supported", "true", "watching"].includes(s)) return "pill pill-ok";
+    if (["partial", "needs_review", "ambiguous", "processing", "mocked_boundary_verified", "controlled_local_verified"].includes(s)) return "pill pill-warn";
     if (["failed", "conflict", "false"].includes(s)) return "pill pill-err";
     return "pill pill-neutral";
   }
@@ -231,6 +271,11 @@
     const s = String(val || "");
     if (s.length <= 22) return s;
     return s.slice(0, 18) + "..." + s.slice(-6);
+  }
+
+  function shortQuote(val, maxLen) {
+    const s = String(val || "");
+    return s.length <= maxLen ? s : s.slice(0, maxLen) + "...";
   }
 
   function isSafeHttpsUrl(url) {
@@ -287,9 +332,7 @@
     }
     if (reloadDetail && state.selectedRunId) {
       const detailResp = await fetch("./api/runs/" + encodeURIComponent(state.selectedRunId), { cache: "no-store" });
-      if (detailResp.ok) {
-        state.selectedRunDetail = await detailResp.json();
-      }
+      if (detailResp.ok) state.selectedRunDetail = await detailResp.json();
     }
   }
 
@@ -303,6 +346,83 @@
       const data = await resp.json();
       state.libraryPapers = data.papers || [];
       state.localVersionsTotal = data.canonical_versions_total || 0;
+    }
+  }
+
+  async function refreshAgentStatus() {
+    if (!state.localMode) return;
+    const prevRunId = state.agentStatus ? state.agentStatus.last_run_id : null;
+    const resp = await fetch("./api/agent/status", {
+      headers: { "X-PaperTrail-Local": "1" },
+      cache: "no-store",
+    });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    state.agentStatus = data;
+    state.openaiConfigured = Boolean(data.openai_configured);
+    if (data.openai_model) state.openaiModel = data.openai_model;
+    if (data.last_run_id && data.last_run_id !== prevRunId) {
+      state.selectedRunId = data.last_run_id;
+      await Promise.all([refreshLocalRuns(true), refreshLibrary()]);
+      renderAll();
+    } else {
+      renderWorkspace();
+    }
+    syncAgentPolling();
+  }
+
+  function syncAgentPolling() {
+    const active = Boolean(
+      state.localMode &&
+      state.agentStatus &&
+      (state.agentStatus.state === "watching" || state.agentStatus.state === "processing")
+    );
+    if (active && !state.agentPollTimer) {
+      state.agentPollTimer = setInterval(refreshAgentStatus, 2500);
+    } else if (!active && state.agentPollTimer) {
+      clearInterval(state.agentPollTimer);
+      state.agentPollTimer = null;
+    }
+  }
+
+  async function startAgent() {
+    if (!state.localMode || state.busy) return;
+    state.busy = true;
+    state.actionError = null;
+    renderWorkspace();
+    try {
+      const resp = await fetch("./api/agent/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-PaperTrail-Local": "1" },
+        body: JSON.stringify({ extraction_mode: state.extractionMode, interval_seconds: state.agentInterval }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        state.actionError = "Agent error: " + (data.error || resp.status);
+      } else {
+        state.agentStatus = data;
+        state.actionMessage = "Autonomous inbox agent started (" + state.extractionMode + ").";
+        syncAgentPolling();
+      }
+    } finally {
+      state.busy = false;
+      renderAll();
+    }
+  }
+
+  async function stopAgent() {
+    if (!state.localMode) return;
+    state.actionError = null;
+    const resp = await fetch("./api/agent/stop", {
+      method: "POST",
+      headers: { "X-PaperTrail-Local": "1" },
+    });
+    if (resp.ok) {
+      state.agentStatus = await resp.json();
+      state.actionMessage = "Agent stopped by Kill Switch.";
+      syncAgentPolling();
+      await Promise.all([refreshLocalRuns(true), refreshLibrary()]);
+      renderAll();
     }
   }
 
@@ -323,7 +443,7 @@
 
   async function submitUploadPayload(filesPayload) {
     if (!state.localMode || state.busy) return;
-    const bodyStr = JSON.stringify({ files: filesPayload });
+    const bodyStr = JSON.stringify({ files: filesPayload, extraction_mode: state.extractionMode });
     if (new TextEncoder().encode(bodyStr).length > MAX_UPLOAD_BYTES) {
       state.actionError = "Error: upload_byte_limit (> 2,000,000 bytes)";
       updateBanner();
@@ -337,10 +457,7 @@
     try {
       const resp = await fetch("./api/runs/upload", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-PaperTrail-Local": "1",
-        },
+        headers: { "Content-Type": "application/json", "X-PaperTrail-Local": "1" },
         body: bodyStr,
       });
       const data = await resp.json();
@@ -349,7 +466,7 @@
       } else {
         state.selectedRunId = data.summary.run_id;
         state.selectedRunDetail = data;
-        state.actionMessage = "Run " + data.summary.run_id.slice(0, 12) + "... finished: " + data.summary.state;
+        state.actionMessage = "Run " + data.summary.run_id.slice(0, 12) + "... finished: " + data.summary.state + " (" + data.summary.extraction_mode + ")";
         await Promise.all([refreshLocalRuns(false), refreshLibrary()]);
       }
     } catch (_) {
@@ -362,8 +479,7 @@
 
   async function handleProcessUploadedFiles() {
     if (state.selectedFiles.length === 0) return;
-    const payload = state.selectedFiles.map((f) => ({ name: f.name, content: f.content }));
-    await submitUploadPayload(payload);
+    await submitUploadPayload(state.selectedFiles.map((f) => ({ name: f.name, content: f.content })));
   }
 
   async function handlePasteSubmit(ev) {
@@ -394,7 +510,8 @@
     try {
       const resp = await fetch("./api/runs/replay", {
         method: "POST",
-        headers: { "X-PaperTrail-Local": "1" },
+        headers: { "Content-Type": "application/json", "X-PaperTrail-Local": "1" },
+        body: JSON.stringify({ extraction_mode: state.extractionMode }),
       });
       const data = await resp.json();
       if (!resp.ok) {
@@ -402,7 +519,7 @@
       } else {
         state.selectedRunId = data.summary.run_id;
         state.selectedRunDetail = data;
-        state.actionMessage = "Demo replay finished: " + data.summary.state;
+        state.actionMessage = "Demo replay finished: " + data.summary.state + " (" + data.summary.extraction_mode + ")";
         await Promise.all([refreshLocalRuns(false), refreshLibrary()]);
       }
     } finally {
@@ -436,6 +553,72 @@
     renderWorkspace();
   }
 
+  async function saveSessionOpenAI(ev) {
+    ev.preventDefault();
+    if (!state.localMode || state.busy) return;
+    const keyVal = state.apiKeyDraft.trim();
+    const modelVal = state.modelDraft.trim() || state.openaiModel || "gpt-4o-mini";
+    if (!keyVal && !state.openaiConfigured) {
+      state.actionError = "Please enter an OpenAI API key.";
+      updateBanner();
+      return;
+    }
+    state.busy = true;
+    state.actionError = null;
+    state.actionMessage = null;
+    renderWorkspace();
+    updateBanner();
+    try {
+      const payload = { model: modelVal };
+      if (keyVal) payload.api_key = keyVal;
+      const resp = await fetch("./api/settings/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-PaperTrail-Local": "1" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      state.apiKeyDraft = "";
+      if (!resp.ok) {
+        state.actionError = "Settings rejected: " + (data.error || resp.status);
+      } else {
+        state.openaiConfigured = Boolean(data.openai_configured);
+        state.openaiModel = data.openai_model || modelVal;
+        state.modelDraft = state.openaiModel;
+        state.openaiSource = data.openai_source || "session";
+        if (state.openaiConfigured) state.extractionMode = "model_assisted";
+        state.actionMessage = "OpenAI settings updated in RAM (" + state.openaiModel + ").";
+      }
+    } finally {
+      state.busy = false;
+      renderAll();
+    }
+  }
+
+  async function clearSessionOpenAI() {
+    if (!state.localMode || state.busy) return;
+    state.busy = true;
+    state.actionError = null;
+    try {
+      const resp = await fetch("./api/settings/openai/clear", {
+        method: "POST",
+        headers: { "X-PaperTrail-Local": "1" },
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        state.apiKeyDraft = "";
+        state.openaiConfigured = Boolean(data.openai_configured);
+        state.openaiModel = data.openai_model || "gpt-4o-mini";
+        state.modelDraft = state.openaiModel;
+        state.openaiSource = data.openai_source || "none";
+        if (!state.openaiConfigured) state.extractionMode = "deterministic";
+        state.actionMessage = "Session OpenAI key cleared from RAM.";
+      }
+    } finally {
+      state.busy = false;
+      renderAll();
+    }
+  }
+
   async function downloadReadingList() {
     if (!state.localMode) return;
     const resp = await fetch("./api/library/export", {
@@ -459,6 +642,128 @@
   function renderWorkspace() {
     const panel = document.getElementById("panel-workspace");
     clearNode(panel);
+
+    const detChip = el("button", {
+      type: "button",
+      className: "mode-chip" + (state.extractionMode === "deterministic" ? " is-selected" : ""),
+      textContent: t("mode_det"),
+    });
+    detChip.addEventListener("click", () => {
+      state.extractionMode = "deterministic";
+      renderWorkspace();
+    });
+
+    const aiChip = el("button", {
+      type: "button",
+      className: "mode-chip" + (state.extractionMode === "model_assisted" ? " is-selected" : "") + (!state.openaiConfigured ? " is-disabled" : ""),
+      disabled: !state.openaiConfigured,
+      textContent: t("mode_ai") + " (" + state.openaiModel + ")",
+    });
+    aiChip.addEventListener("click", () => {
+      if (state.openaiConfigured) {
+        state.extractionMode = "model_assisted";
+        renderWorkspace();
+      }
+    });
+
+    const ag = state.agentStatus || { state: "idle", inbox_dir: "inbox", cycles: 0, files_processed: 0, last_run_id: null, last_run_state: null };
+    const agentRunning = ag.state === "watching" || ag.state === "processing";
+
+    const startAgentBtn = el("button", {
+      type: "button",
+      className: "btn btn-primary",
+      disabled: !state.localMode || agentRunning || state.busy,
+      textContent: t("btn_agent_start"),
+    });
+    startAgentBtn.addEventListener("click", startAgent);
+
+    const stopAgentBtn = el("button", {
+      type: "button",
+      className: "btn btn-danger",
+      disabled: !state.localMode || !agentRunning,
+      textContent: t("btn_agent_stop"),
+    });
+    stopAgentBtn.addEventListener("click", stopAgent);
+
+    const intervalSel = el("select", { className: "run-select", style: "min-width:95px" }, [3, 5, 10].map((sec) => {
+      const opt = el("option", { value: String(sec), textContent: sec + "s" });
+      if (state.agentInterval === sec) opt.selected = true;
+      return opt;
+    }));
+    intervalSel.addEventListener("change", (ev) => { state.agentInterval = Number(ev.target.value) || 3; });
+
+    const keyStatusText = state.openaiSource === "session"
+      ? t("key_status_session")
+      : (state.openaiSource === "env" ? t("key_status_env") : t("key_status_none"));
+
+    const keyInput = el("input", {
+      type: "password",
+      className: "text-input key-input",
+      autocomplete: "off",
+      spellcheck: "false",
+      value: state.apiKeyDraft,
+      placeholder: "sk-...",
+      disabled: !state.localMode || state.busy,
+    });
+    keyInput.addEventListener("input", (ev) => { state.apiKeyDraft = ev.target.value; });
+
+    const modelOptions = ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4o"];
+    if (state.modelDraft && !modelOptions.includes(state.modelDraft)) modelOptions.unshift(state.modelDraft);
+    const modelSel = el("select", { className: "run-select", style: "min-width:140px", disabled: !state.localMode || state.busy }, modelOptions.map((m) => {
+      const opt = el("option", { value: m, textContent: m });
+      if (m === state.modelDraft) opt.selected = true;
+      return opt;
+    }));
+    modelSel.addEventListener("change", (ev) => { state.modelDraft = ev.target.value; });
+
+    const saveKeyBtn = el("button", {
+      type: "submit",
+      className: "btn btn-primary",
+      disabled: !state.localMode || state.busy,
+      textContent: t("btn_save_key"),
+    });
+    const clearKeyBtn = el("button", {
+      type: "button",
+      className: "btn",
+      disabled: !state.localMode || state.busy || state.openaiSource !== "session",
+      textContent: t("btn_clear_key"),
+    });
+    clearKeyBtn.addEventListener("click", clearSessionOpenAI);
+
+    const keyBar = el("form", { className: "key-bar" }, [
+      el("label", { className: "kv-key", textContent: t("lbl_api_key") }),
+      keyInput,
+      modelSel,
+      saveKeyBtn,
+      clearKeyBtn,
+      el("span", { className: state.openaiConfigured ? "pill pill-ok" : "pill pill-neutral", textContent: keyStatusText }),
+    ]);
+    keyBar.addEventListener("submit", saveSessionOpenAI);
+
+    panel.appendChild(el("div", { className: "agent-banner" }, [
+      el("div", { className: "card-head" }, [
+        el("h2", { className: "card-title", textContent: t("agent_card_title") }),
+        el("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" }, [
+          el("span", { className: statePillClass(ag.state), textContent: ag.state.toUpperCase() }),
+          el("span", { className: "mono muted", textContent: "inbox: " + ag.inbox_dir + " · cycles: " + ag.cycles + " · files: " + ag.files_processed }),
+        ]),
+      ]),
+      el("p", { className: "muted", style: "margin-top:0", textContent: t("agent_desc") }),
+      keyBar,
+      el("div", { className: "mode-selector" }, [
+        el("span", { className: "kv-key", textContent: t("lbl_mode") }),
+        detChip,
+        aiChip,
+      ]),
+      !state.openaiConfigured ? el("p", { className: "muted", style: "margin-top:0", textContent: t("ai_key_hint") }) : null,
+      el("div", { className: "controls-bar", style: "margin-bottom:0" }, [
+        startAgentBtn,
+        stopAgentBtn,
+        el("label", { className: "kv-key", textContent: t("lbl_interval") }),
+        intervalSel,
+        el("span", { className: "pill pill-neutral", textContent: t("live_disabled_pill") }),
+      ]),
+    ]));
 
     const fileInput = el("input", {
       type: "file",
@@ -497,7 +802,7 @@
       }
     });
 
-    const chipList = el("div", { className: "chip-list" }, state.selectedFiles.map((f, idx) =>
+    const chipList = el("div", { className: "chip-list" }, state.selectedFiles.map((f) =>
       el("span", { className: "file-chip" }, [
         f.name + " (" + f.byteLength + " B)",
         el("button", {
@@ -545,7 +850,6 @@
     const uploadCard = el("div", { className: "card" }, [
       el("div", { className: "card-head" }, [
         el("h2", { className: "card-title", textContent: t("upload_card_title") }),
-        el("span", { className: "pill pill-neutral", textContent: t("live_disabled_pill") }),
       ]),
       fileInput,
       dropzone,
@@ -563,7 +867,7 @@
     yearIn.addEventListener("input", (ev) => { state.pasteForm.year = ev.target.value; });
     const bodyIn = el("textarea", {
       className: "text-area",
-      placeholder: "Research question: We investigate whether ...\nMethod: We propose ...\nResults: We observe ...",
+      placeholder: "Paste any paper abstract or notes here...",
     });
     bodyIn.value = state.pasteForm.body;
     bodyIn.addEventListener("input", (ev) => { state.pasteForm.body = ev.target.value; });
@@ -618,7 +922,7 @@
       textContent: t("btn_refresh"),
     });
     refreshBtn.addEventListener("click", async () => {
-      await Promise.all([refreshLocalRuns(true), refreshLibrary()]);
+      await Promise.all([refreshLocalRuns(true), refreshLibrary(), refreshAgentStatus()]);
       renderAll();
     });
 
@@ -628,7 +932,7 @@
       for (const item of state.localRuns) {
         const opt = el("option", {
           value: item.run_id,
-          textContent: item.run_id.slice(0, 12) + "... (" + item.state + ")",
+          textContent: item.run_id.slice(0, 12) + "... (" + item.state + " · " + item.extraction_mode + ")",
         });
         if (item.run_id === state.selectedRunId) opt.selected = true;
         sel.appendChild(opt);
@@ -704,13 +1008,33 @@
 
     const searchIn = el("input", {
       className: "text-input",
-      style: "max-width:340px",
+      style: "max-width:320px",
       value: state.libraryFilter,
       placeholder: t("library_search_ph"),
     });
     searchIn.addEventListener("input", (ev) => {
       state.libraryFilter = ev.target.value;
       renderLibraryListOnly();
+    });
+
+    const matrixBtn = el("button", {
+      type: "button",
+      className: "mode-chip" + (state.libraryView === "matrix" ? " is-selected" : ""),
+      textContent: t("btn_view_matrix"),
+    });
+    matrixBtn.addEventListener("click", () => {
+      state.libraryView = "matrix";
+      renderLibrary();
+    });
+
+    const cardsBtn = el("button", {
+      type: "button",
+      className: "mode-chip" + (state.libraryView === "cards" ? " is-selected" : ""),
+      textContent: t("btn_view_cards"),
+    });
+    cardsBtn.addEventListener("click", () => {
+      state.libraryView = "cards";
+      renderLibrary();
     });
 
     const refreshBtn = el("button", {
@@ -737,7 +1061,7 @@
         el("h2", { className: "card-title", textContent: t("library_title") }),
         el("span", { className: "mono muted", textContent: state.libraryPapers.length + " papers" }),
       ]),
-      el("div", { className: "controls-bar" }, [searchIn, refreshBtn, exportBtn]),
+      el("div", { className: "controls-bar" }, [searchIn, matrixBtn, cardsBtn, refreshBtn, exportBtn]),
     ]));
 
     const listHost = el("div", { id: "library-list-host" });
@@ -774,6 +1098,56 @@
       return;
     }
 
+    if (state.libraryView === "matrix") {
+      const matrixRows = papers.map((p) => {
+        const cells = [
+          el("td", { className: "matrix-cell" }, [
+            el("strong", { textContent: shortQuote(p.title, 70) }),
+            el("div", { className: "mono muted", style: "margin-top:4px", textContent: p.source_id + (p.doi ? " · " + p.doi : "") }),
+            el("div", { style: "margin-top:4px;display:flex;gap:4px;flex-wrap:wrap" }, [
+              el("span", { className: "pill pill-accent", textContent: p.extraction_mode }),
+              p.fallback_reason ? el("span", { className: "pill pill-warn", textContent: p.fallback_reason }) : null,
+            ]),
+          ]),
+        ];
+        for (const fname of FIELDS) {
+          const fe = p.fields[fname];
+          const spans = fe.spans || [];
+          if (fe.state === "supported" && spans.length > 0) {
+            const sp = spans[0];
+            cells.push(el("td", { className: "matrix-cell" }, [
+              el("span", { className: "pill pill-ok", textContent: sp.locator + " [" + sp.start + ":" + sp.end + "]" }),
+              el("p", { className: "matrix-quote", title: sp.quote, textContent: shortQuote(sp.quote, 130) }),
+            ]));
+          } else {
+            cells.push(el("td", { className: "matrix-cell" }, [
+              el("span", { className: statePillClass(fe.state), textContent: fe.state }),
+            ]));
+          }
+        }
+        return el("tr", null, cells);
+      });
+
+      host.appendChild(el("div", { className: "card" }, [
+        el("div", { className: "table-wrap" }, [
+          el("table", null, [
+            el("thead", null, [
+              el("tr", null, [
+                el("th", { textContent: "Paper" }),
+                el("th", { textContent: "Research Question" }),
+                el("th", { textContent: "Method" }),
+                el("th", { textContent: "Data" }),
+                el("th", { textContent: "Results" }),
+                el("th", { textContent: "Limitations" }),
+              ]),
+            ]),
+            el("tbody", null, matrixRows),
+          ]),
+        ]),
+      ]));
+      return;
+    }
+
     for (const p of papers) {
       const metaParts = [
         p.source_id + " (" + p.source_version + ")",
@@ -788,6 +1162,7 @@
           el("div", { style: "display:flex;gap:6px;flex-wrap:wrap" }, [
             el("span", { className: "pill pill-warn", textContent: p.availability }),
             el("span", { className: "pill pill-accent", textContent: p.extraction_mode + " / " + p.extraction_version }),
+            p.fallback_reason ? el("span", { className: "pill pill-warn", textContent: p.fallback_reason }) : null,
           ]),
         ]),
         el("p", { className: "mono muted", textContent: metaParts.join(" · ") }),
@@ -848,7 +1223,7 @@
       el("div", { className: "card" }, [
         el("div", { className: "card-head" }, [
           el("h2", { className: "card-title", textContent: t("g3_title") }),
-          el("span", { className: "pill pill-warn", textContent: "mocked" }),
+          el("span", { className: "pill pill-ok", textContent: "OpenAI + Mock" }),
         ]),
         el("div", { className: "kpi-value", textContent: g.g3.focused_tests + " tests" }),
         el("p", { className: "muted", textContent: t("g3_sub") }),
@@ -1017,16 +1392,16 @@
 
     const rules = state.lang === "zh"
       ? [
-          "伺服器嚴格僅綁定本機 127.0.0.1，所有資料上傳與閱讀清單端點強制檢查 X-PaperTrail-Local 與同源 Origin。",
-          "上傳僅接受 .json / .html / .htm / .md / .txt（總計 <= 2 MB、<= 20 檔），自動拒絕 EXPECTED.md、manifest.json、壓縮檔與路徑穿越。",
-          "所有上傳文字皆為不可信資料，絕不能更改設定、切換模型或發起外部網路／Shell 動作；即時 arXiv 查詢仍僅限 CLI。",
-          "嚴格 CSP（禁止 inline scripts）與 textContent-only DOM 建構防止 XSS。",
+          "伺服器嚴格僅綁定本機 127.0.0.1，所有資料、代理控制與閱讀清單端點強制檢查 X-PaperTrail-Local 與同源 Origin。",
+          "選用 OpenAI 轉接器時，模型僅能對 5 個研究欄位提出原文引文；未一字不差存在原文或模糊多處符合者一律拒絕並安全退回確定性模式。",
+          "OPENAI_API_KEY 只保留於執行階段記憶體，絕不寫入 SQLite、CLI 輸出、稽核事件或前端畫面。",
+          "自主監測代理僅掃描 state_dir/inbox/ 直屬安全副檔名（<= 2 MB），遇到 Kill Switch 立即中止輪詢並寫入取消訊號。",
         ]
       : [
-          "The server binds strictly to loopback 127.0.0.1 and requires X-PaperTrail-Local plus same-origin checks on upload, stop, and library APIs.",
-          "Uploads accept only .json, .html, .htm, .md, and .txt (<= 2 MB total, <= 20 files), rejecting EXPECTED.md, manifest.json, archives, and path traversal.",
-          "Uploaded content is untrusted data and cannot change config, select adapters, or invoke network/shell tools; live arXiv remains CLI-only.",
-          "Strict CSP (no inline scripts) and textContent-only DOM creation prevent XSS by construction.",
+          "Server binds strictly to 127.0.0.1 and requires X-PaperTrail-Local plus same-origin checks on upload, agent control, and library APIs.",
+          "With OpenAI enabled, the model has zero tools and may propose verbatim quotes only; any non-matching or ambiguous substring is rejected by EvidenceValidator.",
+          "OPENAI_API_KEY remains in process memory only and is never persisted in SQLite, CLI logs, audit events, or browser responses.",
+          "The autonomous inbox watcher scans confined direct children under state_dir/inbox/ (<= 2 MB) and halts immediately when Emergency Stop is triggered.",
         ];
 
     panel.appendChild(el("div", { className: "grid-2" }, [
@@ -1059,12 +1434,12 @@
         el("h2", { className: "card-title", textContent: t("launch_title") }),
       ]),
       makeCodeCard(
-        state.lang === "zh" ? "啟動本機工作台並自動開啟瀏覽器" : "Launch local workbench and open browser",
-        "$env:PYTHONPATH = \"src\"\npython -m papertrail serve --state-dir var/web-demo --port 8765 --open"
+        state.lang === "zh" ? "一行指令啟動本機工作台（進網頁後可直接輸入 OpenAI API Key）" : "One-line launch command (enter your OpenAI API key right in the browser UI)",
+        "python run.py"
       ),
       makeCodeCard(
-        state.lang === "zh" ? "WSL / Linux / macOS 啟動指令" : "WSL / Linux / macOS launch command",
-        "PYTHONPATH=src python3 -m papertrail serve --state-dir var/web-demo --port 8765 --open"
+        state.lang === "zh" ? "終端機直接啟動自主資料夾監測代理" : "Run autonomous inbox watcher from CLI",
+        "python run.py watch --config config/topic.toml --state-dir var/watch-demo --interval 3"
       ),
     ]));
   }
@@ -1111,9 +1486,7 @@
 
     try {
       const snapResp = await fetch("./data/snapshot.json", { cache: "no-store" });
-      if (snapResp.ok) {
-        state.snapshot = await snapResp.json();
-      }
+      if (snapResp.ok) state.snapshot = await snapResp.json();
     } catch (_) {
       state.snapshot = null;
     }
@@ -1127,7 +1500,13 @@
         const health = await healthResp.json();
         if (health && health.mode === "local_interactive") {
           state.localMode = true;
-          await Promise.all([refreshLocalRuns(true), refreshLibrary()]);
+          state.openaiConfigured = Boolean(health.openai_configured);
+          if (health.openai_model) {
+            state.openaiModel = health.openai_model;
+            state.modelDraft = health.openai_model;
+          }
+          if (health.openai_source) state.openaiSource = health.openai_source;
+          await Promise.all([refreshLocalRuns(true), refreshLibrary(), refreshAgentStatus()]);
         }
       }
     } catch (_) {

@@ -581,3 +581,74 @@ a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.mode-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 12px;
+  background: var(--surface-alt);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-chip.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mode-chip.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.agent-banner {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.matrix-cell {
+  min-width: 190px;
+  max-width: 260px;
+  font-size: 12.5px;
+}
+
+.matrix-quote {
+  margin: 4px 0;
+  font-family: var(--font-serif);
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.key-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  margin-bottom: 12px;
+}
+
+.key-input {
+  min-width: 220px;
+  max-width: 300px;
+  font-family: var(--font-mono);
+}

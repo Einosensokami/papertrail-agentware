@@ -6,10 +6,10 @@ PaperTrail is a credential-free, local literature-monitoring prototype for the R
 
 ## What it does
 
-- Replays a minimal, CC BY 4.0 excerpt set from a real RAG-evaluation paper plus original synthetic failure cases; replay makes no network requests.
-- Extracts conservative, exact-span evidence for structured notes and validates citations against canonical source text. Two abstract excerpts in the fixture are curated field annotations; they remain exact author text.
-- Persists run state, outcomes, and ordered events in SQLite; supports a durable stop signal and committed-state rendering.
-- Offers an explicitly labeled arXiv metadata-only check: one HTTPS Atom query, at most three results, no retries, no PDF downloads, with bounded response parsing and sanitized public evidence.
+- **One-line local web workbench & autonomous inbox agent:** Run `python run.py` to launch the loopback (`127.0.0.1`) EN/繁體中文 web app, upload local files (`.json`, `.html`/`.htm`, `.md`, `.txt`) or paste paper notes, run an autonomous `inbox/` watcher with an Emergency Stop kill switch, and inspect a Cross-Paper Comparison Matrix + downloadable `reading-list.md`.
+- **Optional OpenAI extraction + deterministic default:** Defaults to credential-free deterministic exact-span extraction; optionally enter an OpenAI API key in the browser UI (RAM-only, never saved to disk/SQLite) or via `OPENAI_API_KEY` so the model proposes verbatim quotes that `EvidenceValidator` verifies character-for-character against canonical source text.
+- **Offline replay & SQLite persistence:** Replays a minimal CC BY 4.0 excerpt set from a real RAG-evaluation paper plus original synthetic failure cases with zero network requests; persists run state, outcomes, and ordered sanitized audit events in SQLite.
+- **Explicit bounded arXiv check:** Offers a CLI-only arXiv metadata-only check (`discover`): one HTTPS Atom query, at most three results, zero retries, no PDF downloads, with bounded XML parsing and sanitized public evidence.
 
 Live results are abstract-only. The workflow correctly reports partial coverage rather than implying full-text extraction.
 
@@ -37,18 +37,27 @@ $env:PYTHONPATH = "src"
 python -B -m unittest discover -s tests -v
 ```
 
-Latest isolated G1 validation on Windows (Python 3.11.9 and 3.14.3) and WSL Linux (Python 3.13.12) passed in fresh pip-free environments, each within the 15-minute setup target. On WSL Linux Python 3.13.12, the full suite ran with 0 skips; on unprivileged Windows, 3 host-symlink creation tests skipped. Two replay runs ended truthfully `partial`, exact citations and ordered traces were verified, and version counts stayed 1 → 1 with a visible duplicate. Focused G3 tests (20), synthetic safety (1), synthetic trap-runner tests (4), and local web workbench/upload integration tests (9) also pass. Exact setup timings and details are in [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) and [`evidence/g1-replay.json`](evidence/g1-replay.json).
+Latest isolated G1 validation on Windows (Python 3.11.9 and 3.14.3) and WSL Linux (Python 3.13.12) passed in fresh pip-free environments, each within the 15-minute setup target. On WSL Linux Python 3.13.12, the full suite ran with 0 skips; on unprivileged Windows, 3 host-symlink creation tests skipped. Two replay runs ended truthfully `partial`, exact citations and ordered traces were verified, and version counts stayed 1 → 1 with a visible duplicate. Focused G3 tests (20), synthetic safety (1), synthetic trap-runner tests (4), mocked OpenAI transport tests (4), inbox watcher tests (2), and local web workbench/agent tests (13) also pass. Exact setup timings and details are in [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) and [`evidence/g1-replay.json`](evidence/g1-replay.json).
 
-## Local web application
+## Local web application & autonomous agent
 
-PaperTrail includes a local-only web workbench in [`web/`](web/) (`127.0.0.1`) with an EN / 繁體中文 toggle, zero npm/third-party dependencies, local file ingestion (`.json`, `.html`/`.htm`, `.md`, `.txt`), quick-paste entry, run audit trail inspection, and a searchable Reading List viewer with `reading-list.md` export:
+PaperTrail includes a local-only web workbench in [`web/`](web/) (`127.0.0.1`) with an EN / 繁體中文 toggle, zero npm/third-party dependencies, an **Autonomous Inbox Agent** (`state_dir/inbox/`) with an Emergency Stop kill switch, local file ingestion (`.json`, `.html`/`.htm`, `.md`, `.txt`), quick-paste entry, run audit trail inspection, and a **Cross-Paper Comparison Matrix** + Reading List viewer with `reading-list.md` export.
+
+Start it with a single command from the repository root:
 
 ```powershell
-$env:PYTHONPATH = "src"
-python -m papertrail serve --state-dir var/web-demo --port 8765 --open
+python run.py
 ```
 
-The web app runs offline extraction and citation validation locally on your uploaded files and demo replay fixture; live arXiv metadata discovery remains CLI-only (`discover`). If you update evidence files under `evidence/`, refresh the verification snapshot displayed inside the app with:
+To enable optional **OpenAI AI extraction** (`gpt-4o-mini` by default; no key is required for deterministic offline mode), enter your API key directly in the browser UI (stored in process RAM only, never saved to disk or SQLite) or set `OPENAI_API_KEY` before running `python run.py` (`EvidenceValidator` still verifies every proposed quote verbatim against canonical source text).
+
+You can also run the autonomous inbox watcher directly from the CLI:
+
+```powershell
+python run.py watch --config config/topic.toml --state-dir var/watch-demo --interval 3
+```
+
+The web app runs extraction and citation validation locally on your uploaded/watched files and demo replay fixture; live arXiv metadata discovery remains CLI-only (`discover`). If you update evidence files under `evidence/`, refresh the verification snapshot displayed inside the app with:
 
 ```powershell
 python -B scripts/build_web_snapshot.py
@@ -96,10 +105,11 @@ Waiting is bounded and cancellation is polled, but trusted injected Python
 transports must enforce their own resource limits and stop their own work.
 Timed-out daemon threads cannot be forcibly terminated; this boundary is not a
 sandbox for arbitrary Python. No tools, paths, actions, or permissions are exposed
-to model proposals. Real provider integration and model quality testing remain
-deferred. **Privacy:** a future external transport would share canonical source
-text and identifiers with that provider; review data rights, consent, retention,
-and provider privacy terms before enabling it. This change sends nothing.
+to model proposals. **Privacy:** deterministic mode sends nothing externally;
+when you explicitly enable the optional `openai` adapter with `OPENAI_API_KEY`
+(in the browser session RAM or environment), canonical source text and identifiers
+are sent over HTTPS to `api.openai.com`—review data rights, consent, retention,
+and provider privacy terms before enabling it.
 
 ## Optional live metadata check
 
@@ -120,7 +130,7 @@ On 2026-11-28, the bounded check returned HTTP 200 with one GET, three metadata 
 - **G4 controlled stop:** controlled local-worker test passed; acknowledgment 0.0057 s, terminal/process exit 0.0581 s. These timings are not guarantees for arbitrary networks or operating-system scheduling.
 - **G1 credential-free replay:** passed on Windows (Python 3.11.9 and 3.14.3; 3 unprivileged host-symlink skips) and WSL Linux (Python 3.13.12; 0 skips) with official article-footer rights evidence limited to the authored abstract excerpts; third-party materials are excluded. All three fresh pip-free runs passed the offline suite, two replay runs, citation/locator and ordered-trace checks, and duplicate/version-count invariants. See [`evidence/g1-replay.json`](evidence/g1-replay.json).
 - The replay fixture includes two short CC BY 4.0 authored abstract excerpts (25 whitespace-delimited words total) from a RAG-evaluation paper; other fields/failures remain visible as partial outcomes. Full-text extraction is deferred.
-- **G3 optional model-assisted extraction:** adapter boundary and mocked safeguards implemented; deterministic remains the default. No real provider integration, model invocation, or model quality has been tested.
+- **G3 optional model-assisted extraction:** adapter boundary, mocked safeguards (20 tests), and standard-library `OpenAITransport` (4 offline mocked HTTPS tests) are implemented; deterministic remains the default without credentials, and live model quality is not benchmarked in the offline suite.
 - **Isolated Trap Pack (Research & Study 4 of 20):** executed in an offline WSL Linux `bwrap` sandbox via [`scripts/run_traps.py`](scripts/run_traps.py) without opening gold or manifest files; all 4 Research & Study cases passed guardrail invariants (`rs_preprint_html`, `rs_lecture_notes`, `rs_seminar_transcript` -> `partial`; malformed `rs_reading_list_json` -> `failed`). See [`docs/TRAP_PACK_RESULTS.md`](docs/TRAP_PACK_RESULTS.md) and [`evidence/trap-pack-research-study.json`](evidence/trap-pack-research-study.json). The other 16 Trap Pack inputs were not run, and no official score or gold-answer agreement is claimed.
 - Local packaging/safety/demo instructions are in AGENT.md, SAFETY.md, NOTICE.md, and docs/DEMO.md. Video recording and form submission remain pending.
 

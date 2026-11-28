@@ -6,6 +6,7 @@ from dataclasses import replace
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import threading
@@ -13,12 +14,20 @@ import tomllib
 from urllib.parse import urlsplit
 
 from . import __version__
-from .contracts import AcquisitionMode, CancelToken, RunConfig
+from .contracts import AcquisitionMode, CancelToken, ExtractionMode, RunConfig
 from .documents.evidence import EvidenceValidator, FIELDS
 from .documents.ingest import LocalUploadAcquisition, MAX_UPLOAD_BYTES, validate_upload_files
 from .documents.model_adapter import select_extractor
+from .documents.openai_transport import (
+    OpenAITransport,
+    SAFE_MODEL_RE,
+    build_openai_transports,
+    configured_openai_model,
+    openai_key_present,
+)
 from .documents.replay import MAX_CANDIDATES, ReplayAcquisition, ReplayError
 from .workflow import SQLiteStore, run_once
+from .workflow.watcher import InboxWatcher
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED_HOSTS = frozenset({"127.0.0.1"})
@@ -83,6 +92,24 @@ def _load_replay_config(config_path: Path, state_dir: Path) -> RunConfig:
     )
     select_extractor(config)
     return config
+
+
+def _apply_extraction_mode(
+    cfg: RunConfig, mode_value: str | None, transports_provider=None
+) -> tuple[RunConfig, dict | None]:
+    if mode_value is None or mode_value == "deterministic":
+        return replace(cfg, extraction_mode=ExtractionMode.DETERMINISTIC, adapter=None), None
+    if mode_value == "model_assisted":
+        updated = replace(
+            cfg,
+            extraction_mode=ExtractionMode.MODEL_ASSISTED,
+            adapter="openai",
+            timeout_seconds=max(cfg.timeout_seconds, 25.0),
+            deadline_seconds=max(cfg.deadline_seconds, 60.0),
+        )
+        provider = transports_provider or build_openai_transports
+        return updated, provider()
+    raise ValueError("invalid_extraction_mode")
 
 
 def _summary_dict(summary) -> dict:
@@ -204,6 +231,45 @@ def create_server(
     _load_replay_config(confined_cfg, confined_state)
     fixture_dir = _confined(ROOT / "fixtures" / "demo", ROOT)
     run_lock = threading.Lock()
+    settings_lock = threading.Lock()
+    runtime_openai: dict[str, str | None] = {"api_key": None, "model": None}
+
+    def _openai_status() -> dict:
+        with settings_lock:
+            session_key = runtime_openai["api_key"]
+            session_model = runtime_openai["model"]
+        if session_key:
+            source = "session"
+        elif openai_key_present():
+            source = "env"
+        else:
+            source = "none"
+        return {
+            "openai_configured": source != "none",
+            "openai_model": session_model or configured_openai_model(),
+            "openai_source": source,
+        }
+
+    def _current_transports() -> dict:
+        with settings_lock:
+            session_key = runtime_openai["api_key"]
+            session_model = runtime_openai["model"]
+        if session_key:
+            return {"openai": OpenAITransport(session_key, session_model or configured_openai_model())}
+        transports = build_openai_transports()
+        if session_model and "openai" in transports:
+            env_key = os.environ.get("OPENAI_API_KEY", "").strip()
+            if env_key:
+                return {"openai": OpenAITransport(env_key, session_model)}
+        return transports
+
+    watcher = InboxWatcher(
+        confined_state / "inbox",
+        lambda: _load_replay_config(confined_cfg, confined_state),
+        confined_state,
+        run_lock=run_lock,
+        transports_provider=_current_transports,
+    )
 
     class PaperTrailHandler(BaseHTTPRequestHandler):
         server_version = "PaperTrailLocal/1.0"
@@ -279,21 +345,32 @@ def create_server(
                 return None
             return self.rfile.read(length) if length else b""
 
+        def _agent_status_payload(self) -> dict:
+            payload = watcher.status()
+            payload.update(_openai_status())
+            return payload
+
         def do_GET(self) -> None:  # noqa: N802
             path = urlsplit(self.path).path
             try:
                 if path == "/api/health":
-                    self._send_json(
-                        HTTPStatus.OK,
-                        {
-                            "mode": "local_interactive",
-                            "live_discovery_enabled": False,
-                            "replay_enabled": True,
-                            "upload_enabled": True,
-                            "version": __version__,
-                            "host": "127.0.0.1",
-                        },
-                    )
+                    health = {
+                        "mode": "local_interactive",
+                        "live_discovery_enabled": False,
+                        "replay_enabled": True,
+                        "upload_enabled": True,
+                        "agent_supported": True,
+                        "version": __version__,
+                        "host": "127.0.0.1",
+                    }
+                    health.update(_openai_status())
+                    self._send_json(HTTPStatus.OK, health)
+                    return
+
+                if path == "/api/agent/status":
+                    if not self._check_local_origin():
+                        return
+                    self._send_json(HTTPStatus.OK, self._agent_status_payload())
                     return
 
                 if path == "/api/snapshot":
@@ -403,19 +480,123 @@ def create_server(
                 if not self._check_local_origin():
                     return
 
-                if path == "/api/runs/replay":
+                if path == "/api/settings/openai":
+                    raw_body = self._read_bounded_body(MAX_POST_BYTES)
+                    if raw_body is None:
+                        return
+                    try:
+                        opts = json.loads(raw_body.decode("utf-8", errors="strict"))
+                    except (UnicodeError, ValueError):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
+                        return
+                    if not isinstance(opts, dict) or set(opts) - {"api_key", "model"}:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_settings"})
+                        return
+                    new_key = None
+                    if "api_key" in opts and opts["api_key"] is not None:
+                        raw_key = opts["api_key"]
+                        if not isinstance(raw_key, str):
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_api_key"})
+                            return
+                        cleaned = raw_key.strip()
+                        if (
+                            not (1 <= len(cleaned) <= 512)
+                            or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in cleaned)
+                        ):
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_api_key"})
+                            return
+                        new_key = cleaned
+                    new_model = None
+                    if "model" in opts and opts["model"] is not None:
+                        raw_model = opts["model"]
+                        if not isinstance(raw_model, str) or not SAFE_MODEL_RE.fullmatch(raw_model.strip()):
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_openai_model"})
+                            return
+                        new_model = raw_model.strip()
+                    with settings_lock:
+                        has_existing = bool(runtime_openai["api_key"] or openai_key_present())
+                        if new_key is None and not has_existing:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "missing_api_key"})
+                            return
+                        if new_key is not None:
+                            runtime_openai["api_key"] = new_key
+                        if new_model is not None:
+                            runtime_openai["model"] = new_model
+                    self._send_json(HTTPStatus.OK, _openai_status())
+                    return
+
+                if path == "/api/settings/openai/clear":
                     if self._read_bounded_body(MAX_POST_BYTES) is None:
                         return
+                    with settings_lock:
+                        runtime_openai["api_key"] = None
+                        runtime_openai["model"] = None
+                    self._send_json(HTTPStatus.OK, _openai_status())
+                    return
+
+                if path == "/api/agent/start":
+                    raw_body = self._read_bounded_body(MAX_POST_BYTES)
+                    if raw_body is None:
+                        return
+                    mode_val = "deterministic"
+                    interval = 3.0
+                    if raw_body.strip():
+                        try:
+                            opts = json.loads(raw_body.decode("utf-8", errors="strict"))
+                        except (UnicodeError, ValueError):
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
+                            return
+                        if not isinstance(opts, dict) or set(opts) - {"extraction_mode", "interval_seconds"}:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_agent_config"})
+                            return
+                        mode_val = opts.get("extraction_mode", "deterministic")
+                        interval = opts.get("interval_seconds", 3.0)
+                    try:
+                        mode_enum = ExtractionMode(mode_val)
+                        watcher.start(extraction_mode=mode_enum, interval_seconds=interval)
+                    except ValueError:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_agent_config"})
+                        return
+                    self._send_json(HTTPStatus.OK, self._agent_status_payload())
+                    return
+
+                if path == "/api/agent/stop":
+                    if self._read_bounded_body(MAX_POST_BYTES) is None:
+                        return
+                    watcher.stop()
+                    self._send_json(HTTPStatus.OK, self._agent_status_payload())
+                    return
+
+                if path == "/api/runs/replay":
+                    raw_body = self._read_bounded_body(MAX_POST_BYTES)
+                    if raw_body is None:
+                        return
+                    requested_mode = None
+                    if raw_body.strip():
+                        try:
+                            opts = json.loads(raw_body.decode("utf-8", errors="strict"))
+                        except (UnicodeError, ValueError):
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
+                            return
+                        if not isinstance(opts, dict) or set(opts) - {"extraction_mode"}:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_extraction_mode"})
+                            return
+                        requested_mode = opts.get("extraction_mode")
                     if not run_lock.acquire(blocking=False):
                         self._send_json(HTTPStatus.CONFLICT, {"error": "run_active"})
                         return
                     try:
                         cfg = _load_replay_config(confined_cfg, confined_state)
+                        try:
+                            cfg, transports = _apply_extraction_mode(cfg, requested_mode, _current_transports)
+                        except ValueError:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_extraction_mode"})
+                            return
                         store = SQLiteStore(confined_state)
                         summary = run_once(
                             cfg,
                             ReplayAcquisition(fixture_dir),
-                            select_extractor(cfg),
+                            select_extractor(cfg, transports),
                             EvidenceValidator(),
                             store,
                             CancelToken(),
@@ -442,7 +623,11 @@ def create_server(
                     except (UnicodeError, ValueError):
                         self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
                         return
-                    if not isinstance(payload, dict) or set(payload) != {"files"}:
+                    if (
+                        not isinstance(payload, dict)
+                        or "files" not in payload
+                        or set(payload) - {"files", "extraction_mode"}
+                    ):
                         self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_upload"})
                         return
                     try:
@@ -461,12 +646,19 @@ def create_server(
                         return
                     try:
                         cfg = _load_replay_config(confined_cfg, confined_state)
+                        try:
+                            cfg, transports = _apply_extraction_mode(
+                                cfg, payload.get("extraction_mode"), _current_transports
+                            )
+                        except ValueError:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_extraction_mode"})
+                            return
                         cfg = replace(cfg, max_items=max(cfg.max_items, MAX_CANDIDATES))
                         store = SQLiteStore(confined_state)
                         summary = run_once(
                             cfg,
                             LocalUploadAcquisition(validated_files),
-                            select_extractor(cfg),
+                            select_extractor(cfg, transports),
                             EvidenceValidator(),
                             store,
                             CancelToken(),
@@ -515,4 +707,11 @@ def create_server(
             except Exception:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "operation_failed"})
 
-    return ThreadingHTTPServer((host, port), PaperTrailHandler)
+    class _PaperTrailHTTPServer(ThreadingHTTPServer):
+        def server_close(self) -> None:
+            try:
+                watcher.stop()
+            finally:
+                super().server_close()
+
+    return _PaperTrailHTTPServer((host, port), PaperTrailHandler)

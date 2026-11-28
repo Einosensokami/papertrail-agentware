@@ -6,10 +6,10 @@ PaperTrail 是一個免憑證、可於本機執行的 Research & Study 文獻監
 
 ## 功能特色
 
-- 重播一組採 CC BY 4.0 授權的 RAG 評估論文摘要節錄，以及原創合成失敗案例；離線重播不會發出任何網路請求。
-- 以保守、精確字元區間（exact-span）的方式抽取結構化筆記證據，並依據規範來源文字獨立驗證引用完整性。測試夾具中的兩段摘要節錄含整理過的欄位標註，引文本身仍維持原作者文字。
-- 以 SQLite 保存執行狀態、逐筆處理結果與連續順序稽核事件；支援持久化中止訊號（`stop`）與僅依已提交資料渲染輸出。
-- 提供明確標示的 arXiv 純中繼資料檢查：單次 HTTPS Atom 查詢、最多三筆結果、零重試、不下載 PDF，並搭配位元組／XML 上限檢查與脫敏公開證據。
+- **一行指令啟動本機工作台與自主監測代理：** 執行 `python run.py` 即可開啟僅限本機（`127.0.0.1`）的 EN／繁體中文網頁應用，支援匯入本機檔案（`.json`、`.html`／`.htm`、`.md`、`.txt`）與快速貼上論文筆記、啟動含緊急停止 Kill Switch 的 `inbox/` 自主監測代理，以及檢視**跨論文比較矩陣**與匯出 `reading-list.md`。
+- **選用 OpenAI 語意抽取＋預設離線確定性抽取：** 預設免金鑰以確定性規則精確抽取區間；亦可直接在網頁介面輸入 OpenAI API Key（僅存於本機程式記憶體，絕不寫入硬碟或 SQLite）或設定 `OPENAI_API_KEY`，讓模型提出原文引文並由 `EvidenceValidator` 逐字元獨立驗證。
+- **離線重播與 SQLite 持久化：** 重播一組採 CC BY 4.0 授權的 RAG 評估論文摘要節錄與原創合成失敗案例（零網路請求），並以 SQLite 保存執行狀態、逐筆結果與連續順序稽核事件。
+- **明確受限的 arXiv 中繼資料檢查：** 僅限 CLI（`discover`）執行：單次 HTTPS Atom 查詢、最多三筆結果、零重試、不下載 PDF，搭配位元組／XML 上限檢查與脫敏公開證據。
 
 即時查詢結果僅包含摘要，因此工作流程會誠實標示為部分涵蓋（`partial`），不會假裝完成全文抽取。
 
@@ -37,24 +37,27 @@ $env:PYTHONPATH = "src"
 python -B -m unittest discover -s tests -v
 ```
 
-在 Windows（Python `3.11.9` 與 `3.14.3`）與 WSL Linux（Python `3.13.12`）的乾淨、無 `pip`、無憑證隔離環境中，G1 驗證均於 15 分鐘設定目標內通過。WSL Linux Python `3.13.12` 完整執行 148 項測試且零略過；無系統管理員 symlink 建立權限的 Windows 環境則通過 145 項、略過 3 項主機 symlink 建立測試（其對應之 mock symlink 檢查均通過）。兩次連續重播皆誠實終止於 `partial`，精確引用與連續稽核軌跡驗證無誤，且規範版本數量維持 `1 → 1` 並清楚標示重複項目。G3 焦點測試（20）、合成安全回歸測試（1）、Trap runner 合成測試（4）與本機網頁工作台／上傳整合測試（9）亦全數通過。詳細時間與環境數據請見 [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) 與 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
+在 Windows（Python `3.11.9` 與 `3.14.3`）與 WSL Linux（Python `3.13.12`）的乾淨、無 `pip`、無憑證隔離環境中，G1 驗證均於 15 分鐘設定目標內通過。WSL Linux Python `3.13.12` 完整執行測試且零略過；無系統管理員 symlink 建立權限的 Windows 環境則略過 3 項主機 symlink 建立測試（其對應之 mock symlink 檢查均通過）。兩次連續重播皆誠實終止於 `partial`，精確引用與連續稽核軌跡驗證無誤，且規範版本數量維持 `1 → 1` 並清楚標示重複項目。G3 焦點測試（20）、合成安全回歸測試（1）、Trap runner 合成測試（4）、mock OpenAI 轉接測試（4）、自主資料夾監測測試（2）與本機網頁工作台／代理整合測試（13）亦全數通過。詳細時間與環境數據請見 [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) 與 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
 
-## 本機網頁應用程式
+## 本機網頁應用程式與自主代理（Autonomous Agent）
 
-PaperTrail 在 [`web/`](web/) 內建僅限本機連線（`127.0.0.1`）的網頁工作台，支援 **EN / 繁體中文**切換、零 `npm`／第三方套件依賴、本機檔案匯入（`.json`、`.html`／`.htm`、`.md`、`.txt`）、快速貼上論文筆記、稽核軌跡檢視，以及可搜尋的閱讀清單檢視器與 `reading-list.md` 匯出：
+PaperTrail 在 [`web/`](web/) 內建僅限本機連線（`127.0.0.1`）的網頁工作台，支援 **EN / 繁體中文**切換、零 `npm`／第三方套件依賴、**自主收件匣監測代理（`state_dir/inbox/`）與緊急停止 Kill Switch**、本機檔案匯入（`.json`、`.html`／`.htm`、`.md`、`.txt`）、快速貼上論文筆記、稽核軌跡檢視，以及**跨論文比較矩陣**與閱讀清單匯出（`reading-list.md`）。
+
+於專案根目錄只要一行指令即可啟動並自動開啟瀏覽器：
 
 ```powershell
-$env:PYTHONPATH = "src"
-python -m papertrail serve --state-dir var/web-demo --port 8765 --open
+python run.py
 ```
 
-若使用 WSL / Linux / macOS：
+若要啟用選用的 **OpenAI AI 語意抽取**（預設模型為 `gpt-4o-mini`；未設定金鑰時仍可完全免憑證使用離線確定性模式），可直接在瀏覽器介面中輸入你的 OpenAI API Key（僅保存於本機執行階段記憶體，絕不寫入硬碟、SQLite 或瀏覽器儲存空間），或於執行 `python run.py` 前設定環境變數 `OPENAI_API_KEY`（所有 AI 回傳的引文仍必須通過 `EvidenceValidator` 一字不差驗證才會入庫）。
 
-```bash
-PYTHONPATH=src python3 -m papertrail serve --state-dir var/web-demo --port 8765 --open
+也可直接從終端機啟動自主監測代理（`watch`）：
+
+```powershell
+python run.py watch --config config/topic.toml --state-dir var/watch-demo --interval 3
 ```
 
-網頁應用僅在本機對你上傳的檔案與示範重播夾具執行離線抽取與引用驗證；即時 arXiv 中繼資料查詢仍僅限於 CLI（`discover`）。若你更新了 `evidence/` 下的驗證證據，可執行下列指令刷新工作台顯示的驗證快照：
+網頁應用僅在本機對你上傳或監測的檔案與示範重播夾具執行抽取與引用驗證；即時 arXiv 中繼資料查詢仍僅限於 CLI（`discover`）。若你更新了 `evidence/` 下的驗證證據，可執行下列指令刷新工作台顯示的驗證快照：
 
 ```powershell
 python -B scripts/build_web_snapshot.py
@@ -75,7 +78,7 @@ adapter = "my_adapter"
 
 執行設定會記錄請求的模式與轉接器名稱；已提交的抽取紀錄與私有閱讀輸出會記錄實際採用的模式、版本與退回原因；稽核事件僅記錄 `used_model` 與 `used_fallback`，不含原始模型輸出、來源本文或例外訊息。`model_assisted` 僅表示採用了合格的轉接器輸出，不代表實質呼叫過真實語言模型。失敗時皆以固定代碼退回：`adapter_unavailable`、`adapter_timeout`、`adapter_error` 或 `adapter_invalid_proposal`，且取消訊號與期限例外會正確向上傳遞。
 
-等待過程具有時間上限並輪詢取消狀態，但受信任的注入 Python transport 必須自行控制資源並停止自身工作；逾時的 daemon thread 無法被強制終止，此邊界不是針對任意 Python 程式碼的沙盒。模型提案階段不會暴露任何工具、檔案路徑、動作介面或權限。真實外部模型整合與品質評測目前保留為後續擴充。**隱私提醒：** 若未來接上外部模型服務，等同於將規範來源本文與論文識別資訊傳送給該供應商；啟用前請先審查資料權利、同意條款、保留政策與隱私規範。本專案現況不會傳送任何資料。
+等待過程具有時間上限並輪詢取消狀態，但受信任的注入 Python transport 必須自行控制資源並停止自身工作；逾時的 daemon thread 無法被強制終止，此邊界不是針對任意 Python 程式碼的沙盒。模型提案階段不會暴露任何工具、檔案路徑、動作介面或權限。**隱私提醒：** 預設的確定性模式不會對外傳送任何資料；當你明確提供 `OPENAI_API_KEY`（透過本機網頁工作階段記憶體或環境變數）並啟用 `openai` 轉接器時，規範來源本文與識別資訊會透過 HTTPS 傳送至 `api.openai.com`；啟用前請先審查資料權利、同意條款、保留政策與供應商隱私規範。
 
 ## 選用即時中繼資料檢查（arXiv）
 
@@ -96,7 +99,7 @@ python -m papertrail discover --mode live --metadata-only --max-items 3 --max-re
 - **G4 可控中止機制：** 本機可控 worker 實測通過；中止確認 `0.0057 s`、終止／程序退出 `0.0581 s`（此數據僅反映受控本機測試，不保證任意網路或作業系統排程表現）。
 - **G1 免憑證離線重播：** 已於 Windows（Python `3.11.9` 與 `3.14.3`；3 項無權限主機 symlink 建立限制略過）與 WSL Linux（Python `3.13.12`；0 項略過）通過，並附具限於作者摘要節錄的官方文章頁頁尾授權證據（排除第三方素材）。三個乾淨無 `pip` 環境皆通過離線測試套件、兩次連續重播、引用／locator 與順序 trace 驗證，以及重複／版本計數不變量。詳見 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
 - 重播夾具僅包含來自 RAG 評估論文的兩小段 CC BY 4.0 作者摘要節錄（共 25 個空白分隔字詞）；其餘缺失欄位與合成錯誤案例均維持誠實的 `partial` / 失敗可視狀態，全文抽取暫緩。
-- **G3 選用模型輔助抽取：** 已實作轉接器邊界與 mock 防護，預設仍為確定性抽取；尚未測試真實模型串接、呼叫或品質。
+- **G3 選用模型輔助抽取：** 已實作轉接器邊界、mock 防護（20 項測試）與純標準函式庫 `OpenAITransport`（4 項離線模擬 HTTPS 測試）；無憑證時預設仍維持確定性抽取，離線測試套件未對真實線上模型品質進行基準評測。
 - **隔離 Trap Pack 測試（Research & Study 4 / 20）：** 已透過 [`scripts/run_traps.py`](scripts/run_traps.py) 於 WSL Linux 離線 `bwrap` 沙盒中完成測試（全程未開啟或掛載 gold／manifest 檔案）；4 個 Research & Study 案例皆通過防護不變量檢查（`rs_preprint_html`、`rs_lecture_notes`、`rs_seminar_transcript` 終止於 `partial`，格式錯誤的 `rs_reading_list_json` 誠實終止於 `failed`）。詳見 [`docs/TRAP_PACK_RESULTS.md`](docs/TRAP_PACK_RESULTS.md) 與 [`evidence/trap-pack-research-study.json`](evidence/trap-pack-research-study.json)。其餘 16 個其他賽道輸入未執行，亦不宣稱官方分數或標準答案一致率。
 - 本機封裝、安全邊界與 Demo 錄製流程見 [`AGENT.md`](AGENT.md)、[`SAFETY.md`](SAFETY.md)、[`NOTICE.md`](NOTICE.md) 與 [`docs/DEMO.md`](docs/DEMO.md)。Demo 影片錄製與表單提交尚待處理。
 

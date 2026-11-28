@@ -8,7 +8,7 @@ import signal
 import tomllib
 
 from . import __version__
-from .contracts import AcquisitionMode, CancelToken, RunConfig, RunState
+from .contracts import AcquisitionMode, CancelToken, ExtractionMode, RunConfig, RunState
 from .documents.arxiv import ArxivAcquisition, validate_config
 from .documents import network
 from .documents.evidence import EvidenceValidator
@@ -62,6 +62,10 @@ def build_parser():
     serve.add_argument("--config", default="config/topic.toml")
     serve.add_argument("--state-dir", default="var/web-demo")
     serve.add_argument("--open", action="store_true", help="Open the local workbench URL in your browser")
+    watch = commands.add_parser("watch", help="Autonomous bounded inbox watcher until interrupted")
+    watch.add_argument("--config", default="config/topic.toml")
+    watch.add_argument("--state-dir", default="var/watch-demo")
+    watch.add_argument("--interval", type=float, default=3.0)
     return parser
 
 
@@ -165,6 +169,44 @@ def main(argv=None, *, transports=None):
             finally:
                 server.server_close()
             return 0
+        if args.command == "watch":
+            import threading
+            from .workflow.watcher import InboxWatcher
+
+            if not (1.0 <= args.interval <= 300.0):
+                raise ValueError("invalid_interval")
+            config = _config(args.config, state, live=False)
+            watcher = InboxWatcher(
+                state / "inbox",
+                lambda: _config(args.config, state, live=False),
+                state,
+            )
+            stop_event = threading.Event()
+            previous = signal.signal(signal.SIGINT, lambda *_: stop_event.set())
+            print(
+                json.dumps(
+                    {
+                        "watching": str((state / "inbox").relative_to(ROOT)),
+                        "extraction_mode": config.extraction_mode.value,
+                        "interval_seconds": args.interval,
+                    },
+                    sort_keys=True,
+                    ensure_ascii=True,
+                ),
+                flush=True,
+            )
+            try:
+                while not stop_event.is_set():
+                    cycle = watcher.run_cycle(config.extraction_mode)
+                    if cycle is not None:
+                        print(json.dumps(cycle, sort_keys=True, ensure_ascii=True), flush=True)
+                    stop_event.wait(args.interval)
+            except KeyboardInterrupt:
+                pass
+            finally:
+                watcher.stop()
+                signal.signal(signal.SIGINT, previous)
+            return 0
         if args.command in ("run", "discover"):
             live = args.command == "discover"
             if live and state != _confined(ROOT / "var" / "live-check"):
@@ -172,11 +214,21 @@ def main(argv=None, *, transports=None):
             config = _config(args.config, state, live=live)
             acquisition = (ArxivAcquisition() if live else
                            ReplayAcquisition(_confined(ROOT / "fixtures" / "demo")))
+            effective_transports = transports
+            if (
+                not live
+                and effective_transports is None
+                and config.extraction_mode is ExtractionMode.MODEL_ASSISTED
+                and config.adapter == "openai"
+            ):
+                from .documents.openai_transport import build_openai_transports
+
+                effective_transports = build_openai_transports()
             store = SQLiteStore(state)
             cancel = CancelToken()
             previous = signal.signal(signal.SIGINT, lambda *_: cancel.cancel())
             try:
-                summary = run_once(config, acquisition, select_extractor(config, transports),
+                summary = run_once(config, acquisition, select_extractor(config, effective_transports),
                                    EvidenceValidator(), store, cancel)
             finally:
                 signal.signal(signal.SIGINT, previous)
