@@ -4,8 +4,8 @@ PaperTrail is a credential-free, local literature-monitoring prototype for the R
 
 ## What it does
 
-- Replays original synthetic records offline; the demo fixture is not real research or scientific evidence.
-- Extracts conservative, exact-span evidence for structured notes and validates citations against canonical source text.
+- Replays a minimal, CC BY 4.0 excerpt set from a real RAG-evaluation paper plus original synthetic failure cases; replay makes no network requests.
+- Extracts conservative, exact-span evidence for structured notes and validates citations against canonical source text. Two abstract excerpts in the fixture are curated field annotations; they remain exact author text.
 - Persists run state, outcomes, and ordered events in SQLite; supports a durable stop signal and committed-state rendering.
 - Offers an explicitly labeled arXiv metadata-only check: one HTTPS Atom query, at most three results, no retries, no PDF downloads, with bounded response parsing and sanitized public evidence.
 
@@ -13,7 +13,7 @@ Live results are abstract-only. The workflow correctly reports partial coverage 
 
 ## Requirements
 
-- Python 3.11 or newer is the compatibility target; this checkout was tested with Python 3.14.3 on Windows.
+- Python 3.11 or newer is the compatibility target; Windows/Python 3.11.9 and 3.14.2 have independently passed the 135-test offline suite.
 - Runtime and tests use only the Python standard library. No package installation, API key, or model service is needed.
 
 ## Run offline replay
@@ -26,7 +26,7 @@ python -m papertrail --help
 python -m papertrail run --mode replay --config config/topic.toml --state-dir var/demo
 ```
 
-The demo uses only the original synthetic fixture at `fixtures/demo/replay.json`. Runtime databases and reading outputs are kept under ignored `var/`.
+The demo uses curated BERGEN abstract excerpts covered by CC BY 4.0 and original synthetic failure cases in `fixtures/demo/replay.json`; it is an offline snapshot, not fresh/live discovery. The evidence contains only two short excerpts, not the full abstract or paper. See [`docs/replay-fixture-provenance.md`](docs/replay-fixture-provenance.md) for attribution and modifications; the footer-only official license capture is in [`evidence/acl-license-footer.md`](evidence/acl-license-footer.md). This covers authored abstract excerpts only, not third-party assets or PDFs. Runtime databases and reading outputs are kept under ignored `var/`.
 
 ## Test
 
@@ -35,7 +35,54 @@ $env:PYTHONPATH = "src"
 python -B -m unittest discover -s tests -v
 ```
 
-Latest verified result: **114 tests passed** on Python 3.14.3.
+Latest isolated G1 validation on Windows/Python 3.11.9 and 3.14.2 passed in fresh pip-free environments, each within the 15-minute setup target. Each full suite ran 135 tests with zero skips; two replay runs ended truthfully `partial`, exact citations and ordered traces were verified, and version counts stayed 1 → 1 with a visible duplicate. The focused G3 tests (20) and synthetic safety test (1) also passed on both versions. Exact setup timings and details are in [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) and [`evidence/g1-replay.json`](evidence/g1-replay.json).
+
+## Optional extraction adapter
+
+Deterministic extraction remains the default. For explicit adapter selection, add
+these operator settings to a repository-local TOML config and pass it with
+`--config`:
+
+```toml
+extraction_mode = "model_assisted"
+adapter = "my_adapter"
+```
+
+Adapter names match `[a-z][a-z0-9_]{0,31}`. Names never load modules, paths, or
+providers. Embedders explicitly inject a trusted callable using
+`select_extractor(config, transports={"my_adapter": callable})` or
+`cli.main(argv, transports={"my_adapter": callable})`. The regular CLI has no
+registered transports and therefore labels this selection as deterministic
+fallback with `adapter_unavailable`. No keys, packages, or provider are needed.
+
+The callable receives a JSON string containing canonical source identity, digest,
+locators, and text, plus a timeout in seconds. It returns JSON text or UTF-8 bytes
+of at most 65,536 bytes. The sole top-level key is `fields`, containing exactly
+`research_question`, `method`, `data`, `results`, and `limitations`.
+Each field has exactly `state` and `spans`: either `missing` with an empty
+list or `supported` with one span. Span keys are exactly `document_digest`,
+`source_id`, `source_url`, `locator`, `start`, `end`, and `quote`.
+Offsets count Python characters; quotes are limited to 4,000 characters.
+Unknown/duplicate keys, other claim forms, malformed output, and invalid evidence
+reject the entire proposal. An independent validator checks every span before
+storage; exact matching does not establish field relevance or scientific truth.
+
+The persisted run config records requested mode and adapter. Committed extraction
+records and private reading outputs record actual mode/version/fallback reason;
+audit events record `used_model` and `used_fallback` without raw proposals,
+source text, or exception messages. Model mode identifies accepted adapter output,
+not proof of a real provider invocation. Failures fall back with fixed codes:
+`adapter_unavailable`, `adapter_timeout`, `adapter_error`, or
+`adapter_invalid_proposal`. Cancellation and application deadlines propagate.
+
+Waiting is bounded and cancellation is polled, but trusted injected Python
+transports must enforce their own resource limits and stop their own work.
+Timed-out daemon threads cannot be forcibly terminated; this boundary is not a
+sandbox for arbitrary Python. No tools, paths, actions, or permissions are exposed
+to model proposals. Real provider integration and model quality testing remain
+deferred. **Privacy:** a future external transport would share canonical source
+text and identifiers with that provider; review data rights, consent, retention,
+and provider privacy terms before enabling it. This change sends nothing.
 
 ## Optional live metadata check
 
@@ -54,10 +101,15 @@ On 2026-11-28, the bounded check returned HTTP 200 with one GET, three metadata 
 
 - **G2 bounded live metadata discovery:** passed for the one recorded real check above.
 - **G4 controlled stop:** controlled local-worker test passed; acknowledgment 0.0057 s, terminal/process exit 0.0581 s. These timings are not guarantees for arbitrary networks or operating-system scheduling.
-- **G1 end-to-end release acceptance:** not yet verified.
-- **G3 optional model-assisted extraction:** not implemented; deterministic extraction remains the configured path.
-- Official Trap Pack results and full release packaging are not claimed here.
+- **G1 credential-free replay:** passed on Windows/Python 3.11.9 and 3.14.2 with official article-footer rights evidence limited to the authored abstract excerpts; third-party materials are excluded. Both fresh pip-free runs passed 135 tests, two replay runs, citation/locator and ordered-trace checks, and duplicate/version-count invariants. See [`evidence/g1-replay.json`](evidence/g1-replay.json).
+- The replay fixture includes two short CC BY 4.0 authored abstract excerpts (25 whitespace-delimited words total) from a RAG-evaluation paper; other fields/failures remain visible as partial outcomes. Full-text extraction is deferred.
+- **G3 optional model-assisted extraction:** adapter boundary and mocked safeguards implemented; deterministic remains the default. No real provider integration, model invocation, or model quality has been tested.
+- Local packaging/safety/demo instructions are in AGENT.md, SAFETY.md, NOTICE.md, and docs/DEMO.md. No official Trap Pack harness was run or official results claimed; recording and form submission remain pending.
 
 ## Source policy
 
 See [`docs/source-policy.md`](docs/source-policy.md) and the cited official arXiv API manual and API terms for the exact request, privacy, content, and pacing limitations.
+
+## Licensing
+
+[LICENSE](LICENSE) applies the OSI-standard MIT license to original project materials only; [NOTICE](NOTICE.md) explicitly excludes separately licensed third-party content. ACL-authored excerpt content in the demo fixture remains CC BY 4.0; retain the attribution, license, and changes in [fixture provenance](docs/replay-fixture-provenance.md).

@@ -12,7 +12,7 @@ from .contracts import AcquisitionMode, CancelToken, RunConfig, RunState
 from .documents.arxiv import ArxivAcquisition, validate_config
 from .documents import network
 from .documents.evidence import EvidenceValidator
-from .documents.extract import DeterministicExtractor
+from .documents.model_adapter import select_extractor
 from .documents.replay import ReplayAcquisition
 from .workflow import SQLiteStore, run_once
 
@@ -66,17 +66,17 @@ def _config(filename, state, live=False):
     if len(raw) > 65_536:
         raise ValueError("config_limit")
     values = tomllib.loads(raw.decode("utf-8"))
-    allowed = BOUNDS | {"topic", "query", "acquisition_mode", "extraction_mode"}
+    allowed = BOUNDS | {"topic", "query", "acquisition_mode", "extraction_mode", "adapter"}
     if set(values) - allowed:
         raise ValueError("invalid_config")
     mode = values.pop("acquisition_mode", "replay")
-    if (mode not in (("replay", "live") if live else ("replay",)) or
-            values.pop("extraction_mode", "deterministic") != "deterministic"):
+    if mode not in (("replay", "live") if live else ("replay",)):
         raise ValueError("unsupported_mode")
-    # Include all four synthetic demo records for offline replay.
+    # Include all four offline demo records: excerpt and synthetic edge cases.
     values.setdefault("max_items", 3 if live else 4)
     config = RunConfig(**values, state_root=state,
                        acquisition_mode=AcquisitionMode.LIVE if live else AcquisitionMode.REPLAY)
+    select_extractor(config)  # Validate explicit mode/adapter selection before state writes.
     if live:
         validate_config(config)
     return config
@@ -119,7 +119,7 @@ def _live_evidence(acquisition):
     return result
 
 
-def main(argv=None):
+def main(argv=None, *, transports=None):
     args = build_parser().parse_args(argv)
     try:
         state = _confined(args.state_dir)
@@ -134,7 +134,7 @@ def main(argv=None):
             cancel = CancelToken()
             previous = signal.signal(signal.SIGINT, lambda *_: cancel.cancel())
             try:
-                summary = run_once(config, acquisition, DeterministicExtractor(),
+                summary = run_once(config, acquisition, select_extractor(config, transports),
                                    EvidenceValidator(), store, cancel)
             finally:
                 signal.signal(signal.SIGINT, previous)

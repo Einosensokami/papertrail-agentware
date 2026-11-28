@@ -3,30 +3,37 @@
   "records": [
     {
       "candidate": {
-        "source_id": "synthetic:lantern:001",
+        "source_id": "acl:2024.findings-emnlp.449",
         "source_version": "v1",
-        "title": "SYNTHETIC REPLAY ONLY: Lantern cards in an imaginary archive",
+        "title": "BERGEN: A Benchmarking Library for Retrieval-Augmented Generation",
+        "doi": "10.18653/v1/2024.findings-emnlp.449",
         "authors": [
-          "Invented Researcher Indigo"
+          "David Rau",
+          "Hervé Déjean",
+          "Nadezhda Chirkova",
+          "Thibault Formal",
+          "Shuai Wang",
+          "Stéphane Clinchant",
+          "Vassilina Nikoulina"
         ],
-        "published_date": "2026-01-01",
-        "source_url": "https://example.test/synthetic/lantern/001"
+        "published_date": "2024-11",
+        "source_url": "https://aclanthology.org/2024.findings-emnlp.449/"
       },
       "availability": "abstract_only",
       "segments": [
         {
           "locator": "abstract",
-          "text": "Original synthetic content for offline replay only; no real study or scientific finding.\nResearch question: We ask whether lantern cards help sort imaginary archive drawers.\nMethod: We compare striped and dotted lantern cards using a fictional sorting rule.\nData: We evaluate on twelve invented drawers containing paper moons.\nResults: We observe nine correctly sorted drawers in this invented example.\nLimitations: Our study is limited to an imaginary archive and provides no real-world evidence."
+          "text": "Research question: In this work, we study best practices that lay the groundwork for a systematic evaluation of RAG\nMethod: we benchmark different state-of-the-art retrievers, rerankers, and LLMs."
         }
       ]
     },
     {
       "candidate": {
-        "source_id": "synthetic:lantern:002",
+        "source_id": "synthetic:bergen-alias:002",
         "source_version": "v1",
-        "title": "SYNTHETIC REPLAY ONLY: Lantern cards in an imaginary archives",
-        "source_url": "https://example.test/synthetic/lantern/002",
-        "abstract": "Original synthetic replay-only record with intentionally absent author and year corroboration."
+        "title": "BERGEN: A Benchmarking Library for Retrieval-Augmented Generation",
+        "source_url": "https://example.test/synthetic/bergen-alias/002",
+        "abstract": "Synthetic ambiguous-identity sentinel: the title matches the cited BERGEN paper but author, year, and DOI corroboration are intentionally omitted."
       }
     },
     {

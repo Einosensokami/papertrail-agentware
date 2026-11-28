@@ -1,0 +1,85 @@
+{
+  "gate": "G1",
+  "status": "passed",
+  "mechanical_checks": "passed",
+  "overall_gate_passed": true,
+  "gate_blockers": [],
+  "verified_at_utc": "2026-11-28T10:25:28+00:00",
+  "base_commit": "60545d1dffa3e00588db95cf65dd98c52edfaba1",
+  "branch": "main",
+  "validated_worktree_snapshot_sha256": "b91fa9059e53a49c6086f2a595b12401d9139eefc7548aed0b53fdbaa6ac17d2",
+  "eligible_source_files": 54,
+  "source_fixture_sha256": "b2fdab581234535e83c0025c522a5ac17e579cde3d3bf6f165cbca09738ba5a9",
+  "environment": {
+    "os": "Windows",
+    "credential_environment_variables_passed": 0,
+    "pip_in_fresh_environments": false,
+    "user_site_packages_enabled": false
+  },
+  "validation_runs": [
+    {
+      "python": "3.11.9",
+      "verified_at_utc": "2026-11-28T10:25:15+00:00",
+      "clean_setup_seconds": 0.501,
+      "clean_setup_under_15_minutes": true,
+      "offline_unittest": {
+        "status": "passed",
+        "tests_run": 135,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "python": "3.14.2",
+      "verified_at_utc": "2026-11-28T10:25:28+00:00",
+      "clean_setup_seconds": 0.518,
+      "clean_setup_under_15_minutes": true,
+      "offline_unittest": {
+        "status": "passed",
+        "tests_run": 135,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "replay": {
+    "command": "python -m papertrail run --mode replay --config config/topic.toml --state-dir var/g1-demo",
+    "live_discovery_invoked": false,
+    "runs_per_interpreter": 2,
+    "terminal_states_per_interpreter": ["partial", "partial"],
+    "outcome_counts_per_interpreter": [
+      {"partial": 2, "needs_review": 1, "failed": 1},
+      {"duplicate": 1, "partial": 1, "needs_review": 1, "failed": 1}
+    ],
+    "canonical_version_counts_after_each_run": [1, 1],
+    "repeat_added_no_new_version": true,
+    "duplicate_visible_on_repeat": true,
+    "ordered_trace_verified": true,
+    "reading_list_and_briefs_persisted": true,
+    "replay_label_verified_everywhere": true,
+    "exact_citation_locator_consistency": true
+  },
+  "paper_evidence": {
+    "title": "BERGEN: A Benchmarking Library for Retrieval-Augmented Generation",
+    "doi": "10.18653/v1/2024.findings-emnlp.449",
+    "source_url": "https://aclanthology.org/2024.findings-emnlp.449/",
+    "redistribution_license": "CC BY 4.0",
+    "rights_evidence_status": "official_acl_article_footer_captured_2026-11-28",
+    "rights_evidence_path": "evidence/acl-license-footer.md",
+    "rights_scope": "two documented authored abstract excerpts only; third-party material, PDF, and full paper excluded",
+    "attribution_and_changes_documented": true,
+    "verbatim_excerpt_word_count": 25,
+    "supported_fields": ["research_question", "method"],
+    "coverage": "abstract_only",
+    "independent_scientific_validation": false
+  },
+  "limitations": [
+    "Abstract excerpts only; missing fields and synthetic failure cases keep each run truthfully partial.",
+    "Fresh pip-free G1 setup/replay and the full offline suite were verified on each recorded Python version; installed-package behavior was not tested.",
+    "Author claims are not independent scientific validation.",
+    "G1 does not assess G2/G3/G4 or official Trap Pack results.",
+    "No official Trap Pack harness, real model/provider invocation, or full-text extraction was performed."
+  ]
+}
