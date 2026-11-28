@@ -1,5 +1,7 @@
 # PaperTrail Agentware
 
+[繁體中文](README.zh-TW.md)
+
 PaperTrail is a credential-free, local literature-monitoring prototype for the Research & Study workflow. It separates deterministic offline replay from a deliberately narrow live-source check.
 
 ## What it does

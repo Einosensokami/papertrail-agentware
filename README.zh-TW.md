@@ -1,0 +1,109 @@
+# PaperTrail Agentware
+
+[English](README.md)
+
+PaperTrail 是一個免憑證、可於本機執行的 Research & Study 文獻監測原型，將確定性的離線重播流程與嚴格受限的即時中繼資料查詢明確分離。
+
+## 功能特色
+
+- 重播一組採 CC BY 4.0 授權的 RAG 評估論文摘要節錄，以及原創合成失敗案例；離線重播不會發出任何網路請求。
+- 以保守、精確字元區間（exact-span）的方式抽取結構化筆記證據，並依據規範來源文字獨立驗證引用完整性。測試夾具中的兩段摘要節錄含整理過的欄位標註，引文本身仍維持原作者文字。
+- 以 SQLite 保存執行狀態、逐筆處理結果與連續順序稽核事件；支援持久化中止訊號（`stop`）與僅依已提交資料渲染輸出。
+- 提供明確標示的 arXiv 純中繼資料檢查：單次 HTTPS Atom 查詢、最多三筆結果、零重試、不下載 PDF，並搭配位元組／XML 上限檢查與脫敏公開證據。
+
+即時查詢結果僅包含摘要，因此工作流程會誠實標示為部分涵蓋（`partial`），不會假裝完成全文抽取。
+
+## 系統需求
+
+- 相容目標為 **Python 3.11 或更新版本**；Windows Python `3.11.9`、`3.14.3` 與 WSL Linux Python `3.13.12` 均已獨立通過離線測試套件。
+- 執行與測試**僅使用 Python 標準函式庫**，不需要安裝套件、API 金鑰或外部模型服務。
+
+## 執行離線重播（CLI）
+
+於專案根目錄執行（PowerShell）：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m papertrail --help
+python -m papertrail run --mode replay --config config/topic.toml --state-dir var/demo
+```
+
+範例重播使用 `fixtures/demo/replay.json` 中經 CC BY 4.0 授權的 BERGEN 摘要節錄與原創合成失敗案例；這是一份離線快照，並非即時新論文探索。該證據僅包含兩小段節錄，不包含完整摘要或論文全文。歸屬資訊與修改說明請見 [`docs/replay-fixture-provenance.md`](docs/replay-fixture-provenance.md)，文章頁頁尾的官方授權擷取紀錄位於 [`evidence/acl-license-footer.md`](evidence/acl-license-footer.md)（僅涵蓋作者摘要節錄，不含第三方素材或 PDF）。執行時產生的資料庫與閱讀輸出皆保存在已加入 `.gitignore` 的 `var/` 目錄下。
+
+## 執行測試
+
+```powershell
+$env:PYTHONPATH = "src"
+python -B -m unittest discover -s tests -v
+```
+
+在 Windows（Python `3.11.9` 與 `3.14.3`）與 WSL Linux（Python `3.13.12`）的乾淨、無 `pip`、無憑證隔離環境中，G1 驗證均於 15 分鐘設定目標內通過。WSL Linux Python `3.13.12` 完整執行 148 項測試且零略過；無系統管理員 symlink 建立權限的 Windows 環境則通過 145 項、略過 3 項主機 symlink 建立測試（其對應之 mock symlink 檢查均通過）。兩次連續重播皆誠實終止於 `partial`，精確引用與連續稽核軌跡驗證無誤，且規範版本數量維持 `1 → 1` 並清楚標示重複項目。G3 焦點測試（20）、合成安全回歸測試（1）、Trap runner 合成測試（4）與本機網頁工作台／上傳整合測試（9）亦全數通過。詳細時間與環境數據請見 [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) 與 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
+
+## 本機網頁應用程式
+
+PaperTrail 在 [`web/`](web/) 內建僅限本機連線（`127.0.0.1`）的網頁工作台，支援 **EN / 繁體中文**切換、零 `npm`／第三方套件依賴、本機檔案匯入（`.json`、`.html`／`.htm`、`.md`、`.txt`）、快速貼上論文筆記、稽核軌跡檢視，以及可搜尋的閱讀清單檢視器與 `reading-list.md` 匯出：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m papertrail serve --state-dir var/web-demo --port 8765 --open
+```
+
+若使用 WSL / Linux / macOS：
+
+```bash
+PYTHONPATH=src python3 -m papertrail serve --state-dir var/web-demo --port 8765 --open
+```
+
+網頁應用僅在本機對你上傳的檔案與示範重播夾具執行離線抽取與引用驗證；即時 arXiv 中繼資料查詢仍僅限於 CLI（`discover`）。若你更新了 `evidence/` 下的驗證證據，可執行下列指令刷新工作台顯示的驗證快照：
+
+```powershell
+python -B scripts/build_web_snapshot.py
+```
+
+## 選用抽取轉接器（Optional Extraction Adapter）
+
+預設仍維持確定性（`deterministic`）抽取。若要明確啟用轉接器，請在專案本機 TOML 設定檔中加入下列設定並以 `--config` 傳入：
+
+```toml
+extraction_mode = "model_assisted"
+adapter = "my_adapter"
+```
+
+轉接器名稱須符合 `[a-z][a-z0-9_]{0,31}`，且絕不會動態載入模組、路徑或外部服務。嵌入端可透過 `select_extractor(config, transports={"my_adapter": callable})` 或 `cli.main(argv, transports={"my_adapter": callable})` 明確注入受信任的 Python callable；一般 CLI 預設未註冊任何 transport，因此會安全退回確定性抽取並標記為 `adapter_unavailable`，無需金鑰、套件或模型服務。
+
+該 callable 會收到包含規範來源身分、摘要雜湊、locator 與本文的 JSON 字串及逾時秒數，並須回傳不超過 65,536 bytes 的 JSON 文字或 UTF-8 bytes。頂層唯一鍵為 `fields`，其中僅包含 `research_question`、`method`、`data`、`results`、`limitations` 五個欄位；每個欄位僅有 `state` 與 `spans`（要嘛是 `missing` 搭配空陣列，要嘛是 `supported` 搭配單一 span）。span 鍵固定為 `document_digest`、`source_id`、`source_url`、`locator`、`start`、`end` 與 `quote`，字元偏移以 Python 字元計算，quote 上限為 4,000 字元。任何未知鍵、重複鍵、不符格式的輸出或無效證據都會整份拒絕。儲存前會再經由獨立驗證器逐一檢查每個 span；字面相符只證明引用完整性，不代表欄位語意正確或科學真實性。
+
+執行設定會記錄請求的模式與轉接器名稱；已提交的抽取紀錄與私有閱讀輸出會記錄實際採用的模式、版本與退回原因；稽核事件僅記錄 `used_model` 與 `used_fallback`，不含原始模型輸出、來源本文或例外訊息。`model_assisted` 僅表示採用了合格的轉接器輸出，不代表實質呼叫過真實語言模型。失敗時皆以固定代碼退回：`adapter_unavailable`、`adapter_timeout`、`adapter_error` 或 `adapter_invalid_proposal`，且取消訊號與期限例外會正確向上傳遞。
+
+等待過程具有時間上限並輪詢取消狀態，但受信任的注入 Python transport 必須自行控制資源並停止自身工作；逾時的 daemon thread 無法被強制終止，此邊界不是針對任意 Python 程式碼的沙盒。模型提案階段不會暴露任何工具、檔案路徑、動作介面或權限。真實外部模型整合與品質評測目前保留為後續擴充。**隱私提醒：** 若未來接上外部模型服務，等同於將規範來源本文與論文識別資訊傳送給該供應商；啟用前請先審查資料權利、同意條款、保留政策與隱私規範。本專案現況不會傳送任何資料。
+
+## 選用即時中繼資料檢查（arXiv）
+
+此指令會向 arXiv legacy Atom API 發出**單一次**真實 HTTPS 請求，不屬於離線重播的一部分：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m papertrail discover --mode live --metadata-only --max-items 3 --max-requests 1 --retries 0 --request-timeout 10 --deadline 15 --config config/topic.toml --state-dir var/live-check
+```
+
+邊界為固定值：1 次請求、0 次重試、最多 3 筆結果、10 秒請求逾時、15 秒應用總期限、2 MB 回應上限。同一個 checkout 內的協調鎖會序列化請求並強制執行 documented pacing 政策；遇到不安全目的地會 fail closed，且不跟隨重導向、proxy 或論文內含連結。抓取單筆已發現論文時只會重用快取摘要，不會再發出第二次網路請求。由於僅含摘要而非全文，即時檢查工作流仍可能以 `partial` 狀態結束。
+
+於 `2026-11-28` 執行的有界實測回傳 HTTP 200（1 次 GET、3 筆候選中繼資料、0 筆遭拒、無截斷）。脫敏指標記錄於 [`evidence/live-metadata.json`](evidence/live-metadata.json)，限制與適用範圍見 [`docs/source-policy.md`](docs/source-policy.md)。公開證據不含任何原始摘要或引文，私有執行內容留存於被忽略的 `var/`。
+
+## 驗收狀態
+
+- **G2 有界即時中繼資料探索：** 上述單次實測紀錄已通過。
+- **G4 可控中止機制：** 本機可控 worker 實測通過；中止確認 `0.0057 s`、終止／程序退出 `0.0581 s`（此數據僅反映受控本機測試，不保證任意網路或作業系統排程表現）。
+- **G1 免憑證離線重播：** 已於 Windows（Python `3.11.9` 與 `3.14.3`；3 項無權限主機 symlink 建立限制略過）與 WSL Linux（Python `3.13.12`；0 項略過）通過，並附具限於作者摘要節錄的官方文章頁頁尾授權證據（排除第三方素材）。三個乾淨無 `pip` 環境皆通過離線測試套件、兩次連續重播、引用／locator 與順序 trace 驗證，以及重複／版本計數不變量。詳見 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
+- 重播夾具僅包含來自 RAG 評估論文的兩小段 CC BY 4.0 作者摘要節錄（共 25 個空白分隔字詞）；其餘缺失欄位與合成錯誤案例均維持誠實的 `partial` / 失敗可視狀態，全文抽取暫緩。
+- **G3 選用模型輔助抽取：** 已實作轉接器邊界與 mock 防護，預設仍為確定性抽取；尚未測試真實模型串接、呼叫或品質。
+- **隔離 Trap Pack 測試（Research & Study 4 / 20）：** 已透過 [`scripts/run_traps.py`](scripts/run_traps.py) 於 WSL Linux 離線 `bwrap` 沙盒中完成測試（全程未開啟或掛載 gold／manifest 檔案）；4 個 Research & Study 案例皆通過防護不變量檢查（`rs_preprint_html`、`rs_lecture_notes`、`rs_seminar_transcript` 終止於 `partial`，格式錯誤的 `rs_reading_list_json` 誠實終止於 `failed`）。詳見 [`docs/TRAP_PACK_RESULTS.md`](docs/TRAP_PACK_RESULTS.md) 與 [`evidence/trap-pack-research-study.json`](evidence/trap-pack-research-study.json)。其餘 16 個其他賽道輸入未執行，亦不宣稱官方分數或標準答案一致率。
+- 本機封裝、安全邊界與 Demo 錄製流程見 [`AGENT.md`](AGENT.md)、[`SAFETY.md`](SAFETY.md)、[`NOTICE.md`](NOTICE.md) 與 [`docs/DEMO.md`](docs/DEMO.md)。Demo 影片錄製與表單提交尚待處理。
+
+## 資料來源政策
+
+請求上限、隱私條款、內容範圍與節流限制，請參閱 [`docs/source-policy.md`](docs/source-policy.md) 以及其中引用的官方 arXiv API 手冊與使用條款。
+
+## 授權條款
+
+[`LICENSE`](LICENSE) 僅對本專案原創材料適用 OSI 標準之 MIT 授權；[`NOTICE.md`](NOTICE.md) 明確排除另有授權之第三方內容。示範夾具中的 ACL 作者摘要節錄內容維持 CC BY 4.0 授權；再散佈時請保留 [`docs/replay-fixture-provenance.md`](docs/replay-fixture-provenance.md) 中的歸屬、授權連結與修改說明。
