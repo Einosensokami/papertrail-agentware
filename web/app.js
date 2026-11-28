@@ -10,14 +10,12 @@
       brand_subtitle: "Local Research & Evidence Workbench · 127.0.0.1",
       mode_checking: "Checking local backend...",
       mode_local: "Local Connected · 127.0.0.1",
-      mode_offline: "Backend Not Connected — Run papertrail serve",
+      mode_offline: "Backend Not Connected — Run python run.py",
       tab_workspace: "Workspace & Agent",
       tab_library: "Reading List",
-      tab_gates: "Verification & Gates",
-      tab_safety: "Trap Pack & Safety",
       banner_local: "Connected to your local PaperTrail backend (127.0.0.1). Start the autonomous inbox agent, upload files, or paste paper notes locally.",
-      banner_offline: "Local Python backend is not running. Start it with `python -m papertrail serve --open` so the agent, file upload, and Reading List work.",
-      footer_license: "Local-only PaperTrail application (127.0.0.1). Original code: MIT License. BERGEN excerpt attribution: CC BY 4.0 (ACL Anthology).",
+      banner_offline: "Local Python backend is not running. Start it with `python run.py` so the agent, file upload, and Reading List work.",
+      footer_license: "Local-only PaperTrail application (127.0.0.1) · MIT License · Zero external dependencies.",
       agent_card_title: "Autonomous Inbox Agent & Kill Switch",
       agent_desc: "Continuously polls your confined local `inbox/` folder, automatically extracts & verifies new papers, deduplicates repeats, and halts cleanly on Emergency Stop.",
       btn_agent_start: "Start Autonomous Agent",
@@ -42,6 +40,7 @@
       btn_running: "Running...",
       btn_stop: "Request Stop",
       btn_refresh: "Refresh Runs",
+      btn_open_library: "Open Reading List",
       live_disabled_pill: "Live arXiv: CLI-Only (Disabled in Web App)",
       paste_card_title: "Quick Paste Paper / Notes",
       paste_tip: "Tip: Deterministic mode checks single-line labels ('Research question: We investigate whether ...'); OpenAI AI mode extracts exact verbatim spans from natural prose.",
@@ -64,52 +63,18 @@
       btn_view_matrix: "Comparison Matrix",
       btn_view_cards: "Detailed Cards",
       library_empty: "No committed papers in the local SQLite library yet. Upload a paper or drop files into inbox/.",
-      library_offline: "Connect to local `papertrail serve` to inspect committed papers and validated citations.",
-      g1_title: "G1 · Offline Replay",
-      g1_sub: "3 fresh pip-free interpreters passed",
-      g2_title: "G2 · Historical Live Check",
-      g2_sub: "1 bounded arXiv Atom GET · HTTP 200",
-      g3_title: "G3 · Model Boundary",
-      g3_sub: "Validator enforces exact quotes",
-      g4_title: "G4 · Controlled Stop",
-      g4_sub: "Local worker ack / terminal exit",
-      pipeline_title: "Trust-Bounded Agent Pipeline",
-      pipeline_note: "Uploaded or paper text is untrusted data and cannot modify config, select tools, or grant permissions.",
-      interp_title: "Fresh Pip-Free Interpreter Matrix",
-      col_host: "Host",
-      col_python: "Python",
-      col_isolation: "Isolation",
-      col_setup: "Clean Setup",
-      col_tests: "Offline Suite",
-      col_replay: "Replay Invariant",
-      g2_card_title: "Historical G2 Bounded arXiv Check (Not Re-Queried Here)",
-      trap_sandbox_title: "Isolated WSL Linux Bubblewrap Sandbox",
-      trap_cases_title: "Research & Study Inputs Executed (4 of 20)",
-      col_case: "Case Label",
-      col_sha: "Input SHA-256",
-      col_bytes: "Bytes",
-      col_versions: "Versions",
-      col_repeat: "Repeat Dup",
-      col_cancel: "Pre-Cancel",
-      col_guardrails: "Guardrails",
-      safety_rules_title: "Local App & AI Safety Boundaries",
-      provenance_title: "Rights, Attribution & License Scope",
-      launch_title: "Local Launch, OpenAI & Watch Commands",
-      copy_btn: "Copy",
-      copied_btn: "Copied",
+      library_offline: "Connect to local `python run.py` to inspect committed papers and validated citations.",
     },
     zh: {
       brand_subtitle: "本機 AI 文獻監測與證據工作台 · 127.0.0.1",
       mode_checking: "正在偵測本機後端...",
       mode_local: "本機已連線 · 127.0.0.1",
-      mode_offline: "未連線至本機伺服器 — 請啟動 papertrail serve",
+      mode_offline: "未連線至本機伺服器 — 請執行 python run.py",
       tab_workspace: "工作台與自主代理",
       tab_library: "閱讀清單與比較表",
-      tab_gates: "G1–G4 系統驗證",
-      tab_safety: "安全邊界與 Trap Pack",
       banner_local: "已連線至本機 PaperTrail 後端 (127.0.0.1)。可啟動自主監測代理、上傳檔案或貼上論文內容執行證據抽取與驗證。",
-      banner_offline: "尚未偵測到本機 Python 後端。請先執行 `python -m papertrail serve --open`，才能使用自主代理、檔案上傳與閱讀清單。",
-      footer_license: "本機專用 PaperTrail 應用 (127.0.0.1)。原創程式碼採 MIT 授權；BERGEN 節錄歸屬依 CC BY 4.0（ACL Anthology）。",
+      banner_offline: "尚未偵測到本機 Python 後端。請先執行 `python run.py`，才能使用自主代理、檔案上傳與閱讀清單。",
+      footer_license: "本機專用 PaperTrail 應用 (127.0.0.1) · MIT 授權 · 零外部依賴。",
       agent_card_title: "自主監測代理 (Inbox Agent) 與緊急煞車",
       agent_desc: "定時輪詢本機受限的 `inbox/` 資料夾，自動分析與驗證新放入的論文、去重並記錄衝突；點擊緊急停止可立即中止。",
       btn_agent_start: "啟動自主代理",
@@ -134,6 +99,7 @@
       btn_running: "執行中...",
       btn_stop: "請求中止",
       btn_refresh: "重新整理紀錄",
+      btn_open_library: "前往閱讀清單",
       live_disabled_pill: "即時 arXiv 查詢：僅限 CLI（Web UI 已停用）",
       paste_card_title: "快速貼上論文摘要或筆記",
       paste_tip: "提示：確定性模式檢查固定單行標籤（'Research question: We investigate whether ...'）；切換至 OpenAI AI 模式可直接從自然語言摘要擷取原文引文。",
@@ -156,51 +122,9 @@
       btn_view_matrix: "跨論文比較表",
       btn_view_cards: "詳細卡片檢視",
       library_empty: "本機 SQLite 資料庫尚無已提交文獻，請上傳論文或將檔案放入 inbox/。",
-      library_offline: "請先連線本機 `papertrail serve`，即可檢視已提交的文獻與跨論文比較表。",
-      g1_title: "G1 · 離線重播驗證",
-      g1_sub: "3 個乾淨無 pip Python 環境通過",
-      g2_title: "G2 · 歷史即時查詢紀錄",
-      g2_sub: "單次有界 arXiv Atom GET · HTTP 200",
-      g3_title: "G3 · 模型轉接邊界",
-      g3_sub: "獨立驗證器強制檢查原文一字不差",
-      g4_title: "G4 · 可控中止機制",
-      g4_sub: "本機 worker 確認 / 終止耗時",
-      pipeline_title: "信任邊界與 AI 代理流程",
-      pipeline_note: "所有上傳檔案與文章文字皆為不可信資料，AI 只能回傳原文引文，絕無檔案或工具權限。",
-      interp_title: "跨直譯器無 pip 隔離驗證矩陣",
-      col_host: "作業系統",
-      col_python: "Python 版本",
-      col_isolation: "隔離方式",
-      col_setup: "乾淨建置耗時",
-      col_tests: "離線測試套件",
-      col_replay: "重播不變量",
-      g2_card_title: "歷史 G2 有界 arXiv 查詢紀錄（本應用不重複發送請求）",
-      trap_sandbox_title: "WSL Linux Bubblewrap 離線隔離沙盒",
-      trap_cases_title: "已執行之 Research & Study 惡意樣本 (4 / 20)",
-      col_case: "測試標籤",
-      col_sha: "輸入檔 SHA-256",
-      col_bytes: "位元組",
-      col_versions: "寫入版本",
-      col_repeat: "重複偵測",
-      col_cancel: "預取消測試",
-      col_guardrails: "防護檢查",
-      safety_rules_title: "本機應用與 AI 安全邊界",
-      provenance_title: "資料來源授權與歸屬範圍",
-      launch_title: "本機啟動、OpenAI 與自主監測指令",
-      copy_btn: "複製",
-      copied_btn: "已複製",
+      library_offline: "請先連線本機 `python run.py`，即可檢視已提交的文獻與跨論文比較表。",
     },
   };
-
-  const STAGES = [
-    { step: "01", en: "Watch / Upload", zh: "監測 / 上傳", desc_en: "Inbox watcher or upload", desc_zh: "自主輪詢或本機上傳" },
-    { step: "02", en: "Normalize", zh: "正規化", desc_en: "Strict bounds & HTML strip", desc_zh: "大小上限與隱藏節點過濾" },
-    { step: "03", en: "Identity", zh: "身分去重", desc_en: "DOI-first & title review", desc_zh: "DOI 優先 / 標題審查" },
-    { step: "04", en: "AI / Rules", zh: "AI / 規則抽取", desc_en: "OpenAI quote or deterministic", desc_zh: "OpenAI 原文或確定性規則" },
-    { step: "05", en: "Validator", zh: "獨立驗證", desc_en: "Digest & offset match", desc_zh: "雜湊與字元偏移比對" },
-    { step: "06", en: "SQLite Commit", zh: "原子寫入", desc_en: "Version & audit event", desc_zh: "版本與稽核事件提交" },
-    { step: "07", en: "Synthesis", zh: "比較與清單", desc_en: "Comparison matrix & .md", desc_zh: "比較表與本地 Markdown" },
-  ];
 
   const state = {
     lang: localStorage.getItem("papertrail_lang") === "zh" ? "zh" : "en",
@@ -215,7 +139,6 @@
     agentStatus: null,
     agentPollTimer: null,
     agentInterval: 3,
-    snapshot: null,
     localRuns: [],
     localVersionsTotal: 0,
     selectedRunId: null,
@@ -262,7 +185,7 @@
   function statePillClass(val) {
     const s = String(val || "").toLowerCase();
     if (["passed", "succeeded", "added", "updated", "supported", "true", "watching"].includes(s)) return "pill pill-ok";
-    if (["partial", "needs_review", "ambiguous", "processing", "mocked_boundary_verified", "controlled_local_verified"].includes(s)) return "pill pill-warn";
+    if (["partial", "needs_review", "ambiguous", "processing"].includes(s)) return "pill pill-warn";
     if (["failed", "conflict", "false"].includes(s)) return "pill pill-err";
     return "pill pill-neutral";
   }
@@ -361,6 +284,7 @@
     state.agentStatus = data;
     state.openaiConfigured = Boolean(data.openai_configured);
     if (data.openai_model) state.openaiModel = data.openai_model;
+    if (data.openai_source) state.openaiSource = data.openai_source;
     if (data.last_run_id && data.last_run_id !== prevRunId) {
       state.selectedRunId = data.last_run_id;
       await Promise.all([refreshLocalRuns(true), refreshLibrary()]);
@@ -382,6 +306,72 @@
     } else if (!active && state.agentPollTimer) {
       clearInterval(state.agentPollTimer);
       state.agentPollTimer = null;
+    }
+  }
+
+  async function saveSessionOpenAI(ev) {
+    ev.preventDefault();
+    if (!state.localMode || state.busy) return;
+    const keyVal = state.apiKeyDraft.trim();
+    const modelVal = state.modelDraft.trim() || state.openaiModel || "gpt-4o-mini";
+    if (!keyVal && !state.openaiConfigured) {
+      state.actionError = "Please enter an OpenAI API key.";
+      updateBanner();
+      return;
+    }
+    state.busy = true;
+    state.actionError = null;
+    state.actionMessage = null;
+    renderWorkspace();
+    updateBanner();
+    try {
+      const payload = { model: modelVal };
+      if (keyVal) payload.api_key = keyVal;
+      const resp = await fetch("./api/settings/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-PaperTrail-Local": "1" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      state.apiKeyDraft = "";
+      if (!resp.ok) {
+        state.actionError = "Settings rejected: " + (data.error || resp.status);
+      } else {
+        state.openaiConfigured = Boolean(data.openai_configured);
+        state.openaiModel = data.openai_model || modelVal;
+        state.modelDraft = state.openaiModel;
+        state.openaiSource = data.openai_source || "session";
+        if (state.openaiConfigured) state.extractionMode = "model_assisted";
+        state.actionMessage = "OpenAI settings updated in RAM (" + state.openaiModel + ").";
+      }
+    } finally {
+      state.busy = false;
+      renderAll();
+    }
+  }
+
+  async function clearSessionOpenAI() {
+    if (!state.localMode || state.busy) return;
+    state.busy = true;
+    state.actionError = null;
+    try {
+      const resp = await fetch("./api/settings/openai/clear", {
+        method: "POST",
+        headers: { "X-PaperTrail-Local": "1" },
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        state.apiKeyDraft = "";
+        state.openaiConfigured = Boolean(data.openai_configured);
+        state.openaiModel = data.openai_model || "gpt-4o-mini";
+        state.modelDraft = state.openaiModel;
+        state.openaiSource = data.openai_source || "none";
+        if (!state.openaiConfigured) state.extractionMode = "deterministic";
+        state.actionMessage = "Session OpenAI key cleared from RAM.";
+      }
+    } finally {
+      state.busy = false;
+      renderAll();
     }
   }
 
@@ -553,72 +543,6 @@
     renderWorkspace();
   }
 
-  async function saveSessionOpenAI(ev) {
-    ev.preventDefault();
-    if (!state.localMode || state.busy) return;
-    const keyVal = state.apiKeyDraft.trim();
-    const modelVal = state.modelDraft.trim() || state.openaiModel || "gpt-4o-mini";
-    if (!keyVal && !state.openaiConfigured) {
-      state.actionError = "Please enter an OpenAI API key.";
-      updateBanner();
-      return;
-    }
-    state.busy = true;
-    state.actionError = null;
-    state.actionMessage = null;
-    renderWorkspace();
-    updateBanner();
-    try {
-      const payload = { model: modelVal };
-      if (keyVal) payload.api_key = keyVal;
-      const resp = await fetch("./api/settings/openai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-PaperTrail-Local": "1" },
-        body: JSON.stringify(payload),
-      });
-      const data = await resp.json();
-      state.apiKeyDraft = "";
-      if (!resp.ok) {
-        state.actionError = "Settings rejected: " + (data.error || resp.status);
-      } else {
-        state.openaiConfigured = Boolean(data.openai_configured);
-        state.openaiModel = data.openai_model || modelVal;
-        state.modelDraft = state.openaiModel;
-        state.openaiSource = data.openai_source || "session";
-        if (state.openaiConfigured) state.extractionMode = "model_assisted";
-        state.actionMessage = "OpenAI settings updated in RAM (" + state.openaiModel + ").";
-      }
-    } finally {
-      state.busy = false;
-      renderAll();
-    }
-  }
-
-  async function clearSessionOpenAI() {
-    if (!state.localMode || state.busy) return;
-    state.busy = true;
-    state.actionError = null;
-    try {
-      const resp = await fetch("./api/settings/openai/clear", {
-        method: "POST",
-        headers: { "X-PaperTrail-Local": "1" },
-      });
-      const data = await resp.json();
-      if (resp.ok) {
-        state.apiKeyDraft = "";
-        state.openaiConfigured = Boolean(data.openai_configured);
-        state.openaiModel = data.openai_model || "gpt-4o-mini";
-        state.modelDraft = state.openaiModel;
-        state.openaiSource = data.openai_source || "none";
-        if (!state.openaiConfigured) state.extractionMode = "deterministic";
-        state.actionMessage = "Session OpenAI key cleared from RAM.";
-      }
-    } finally {
-      state.busy = false;
-      renderAll();
-    }
-  }
-
   async function downloadReadingList() {
     if (!state.localMode) return;
     const resp = await fetch("./api/library/export", {
@@ -666,7 +590,7 @@
       }
     });
 
-    const ag = state.agentStatus || { state: "idle", inbox_dir: "inbox", cycles: 0, files_processed: 0, last_run_id: null, last_run_state: null };
+    const ag = state.agentStatus || { state: "idle", inbox_dir: "inbox", cycles: 0, files_processed: 0, last_run_id: null };
     const agentRunning = ag.state === "watching" || ag.state === "processing";
 
     const startAgentBtn = el("button", {
@@ -926,7 +850,15 @@
       renderAll();
     });
 
-    const runControls = [refreshBtn, stopBtn];
+    const openLibBtn = el("button", {
+      type: "button",
+      className: "btn btn-primary",
+      disabled: state.libraryPapers.length === 0,
+      textContent: t("btn_open_library") + " (" + state.libraryPapers.length + ")",
+    });
+    openLibBtn.addEventListener("click", () => switchTab("library"));
+
+    const runControls = [refreshBtn, stopBtn, openLibBtn];
     if (state.localRuns.length > 0) {
       const sel = el("select", { className: "run-select" });
       for (const item of state.localRuns) {
@@ -1197,253 +1129,6 @@
     }
   }
 
-  function renderGates() {
-    const panel = document.getElementById("panel-gates");
-    clearNode(panel);
-    if (!state.snapshot) return;
-    const g = state.snapshot.gates;
-
-    panel.appendChild(el("div", { className: "grid-4" }, [
-      el("div", { className: "card" }, [
-        el("div", { className: "card-head" }, [
-          el("h2", { className: "card-title", textContent: t("g1_title") }),
-          el("span", { className: statePillClass(g.g1.status), textContent: g.g1.status }),
-        ]),
-        el("div", { className: "kpi-value", textContent: "3 Pythons" }),
-        el("p", { className: "muted", textContent: t("g1_sub") }),
-      ]),
-      el("div", { className: "card" }, [
-        el("div", { className: "card-head" }, [
-          el("h2", { className: "card-title", textContent: t("g2_title") }),
-          el("span", { className: statePillClass(g.g2.g2_status), textContent: g.g2.g2_status }),
-        ]),
-        el("div", { className: "kpi-value", textContent: "HTTP " + g.g2.http_status + " · " + g.g2.candidate_count + " items" }),
-        el("p", { className: "muted", textContent: t("g2_sub") }),
-      ]),
-      el("div", { className: "card" }, [
-        el("div", { className: "card-head" }, [
-          el("h2", { className: "card-title", textContent: t("g3_title") }),
-          el("span", { className: "pill pill-ok", textContent: "OpenAI + Mock" }),
-        ]),
-        el("div", { className: "kpi-value", textContent: g.g3.focused_tests + " tests" }),
-        el("p", { className: "muted", textContent: t("g3_sub") }),
-      ]),
-      el("div", { className: "card" }, [
-        el("div", { className: "card-head" }, [
-          el("h2", { className: "card-title", textContent: t("g4_title") }),
-          el("span", { className: "pill pill-ok", textContent: "verified" }),
-        ]),
-        el("div", { className: "kpi-value", textContent: (g.g4.latest_observed_ack_seconds * 1000).toFixed(1) + " ms / " + (g.g4.latest_observed_exit_seconds * 1000).toFixed(1) + " ms" }),
-        el("p", { className: "muted", textContent: t("g4_sub") }),
-      ]),
-    ]));
-
-    panel.appendChild(el("div", { className: "card" }, [
-      el("div", { className: "card-head" }, [
-        el("h2", { className: "card-title", textContent: t("pipeline_title") }),
-        el("span", { className: "pill pill-accent", textContent: state.snapshot.project.track }),
-      ]),
-      el("p", { className: "muted", textContent: t("pipeline_note") }),
-      el("div", { className: "pipeline" }, STAGES.map((st) =>
-        el("div", { className: "stage" }, [
-          el("div", { className: "stage-step", textContent: st.step }),
-          el("div", { className: "stage-name", textContent: state.lang === "zh" ? st.zh : st.en }),
-          el("div", { className: "muted", textContent: state.lang === "zh" ? st.desc_zh : st.desc_en }),
-        ])
-      )),
-    ]));
-
-    const interpRows = g.g1.validation_runs.map((run) => {
-      const skipped = run.offline_unittest.skipped || 0;
-      const suiteTxt = run.offline_unittest.tests_run + " run, " + run.offline_unittest.failures + " fail, " + skipped + " skip";
-      return el("tr", null, [
-        el("td", { textContent: run.host }),
-        el("td", { className: "mono", textContent: run.python }),
-        el("td", { className: "mono", textContent: run.isolation }),
-        el("td", { className: "mono", textContent: run.clean_setup_seconds + " s (< 15m)" }),
-        el("td", null, [el("span", { className: skipped === 0 ? "pill pill-ok" : "pill pill-warn", textContent: suiteTxt })]),
-        el("td", { textContent: "partial -> partial (1 -> 1)" }),
-      ]);
-    });
-
-    panel.appendChild(el("div", { className: "card" }, [
-      el("div", { className: "card-head" }, [
-        el("h2", { className: "card-title", textContent: t("interp_title") }),
-        el("span", { className: "mono muted", title: g.g1.validated_worktree_snapshot_sha256, textContent: "snapshot " + shortHash(g.g1.validated_worktree_snapshot_sha256) }),
-      ]),
-      el("div", { className: "table-wrap" }, [
-        el("table", null, [
-          el("thead", null, [
-            el("tr", null, [
-              el("th", { textContent: t("col_host") }),
-              el("th", { textContent: t("col_python") }),
-              el("th", { textContent: t("col_isolation") }),
-              el("th", { textContent: t("col_setup") }),
-              el("th", { textContent: t("col_tests") }),
-              el("th", { textContent: t("col_replay") }),
-            ]),
-          ]),
-          el("tbody", null, interpRows),
-        ]),
-      ]),
-    ]));
-
-    const g2 = g.g2;
-    panel.appendChild(el("div", { className: "card" }, [
-      el("div", { className: "card-head" }, [
-        el("h2", { className: "card-title", textContent: t("g2_card_title") }),
-        el("span", { className: "pill pill-ok", textContent: "HTTP " + g2.http_status }),
-      ]),
-      el("div", { className: "kv-list" }, [
-        el("div", { className: "kv-key", textContent: "Endpoint" }),
-        el("div", { className: "mono", textContent: g2.endpoint }),
-        el("div", { className: "kv-key", textContent: "Frozen Query" }),
-        el("div", { className: "mono", textContent: g2.query }),
-        el("div", { className: "kv-key", textContent: "Timestamp (UTC)" }),
-        el("div", { className: "mono", textContent: g2.timestamp_utc }),
-        el("div", { className: "kv-key", textContent: "Metrics" }),
-        el("div", { textContent: g2.request_count + " GET, " + g2.byte_count + " bytes, " + g2.candidate_count + " candidates, " + g2.rejection_count + " rejected, truncated=" + g2.truncated }),
-        el("div", { className: "kv-key", textContent: "Response Digest" }),
-        el("div", { className: "mono", textContent: g2.digest }),
-      ]),
-    ]));
-  }
-
-  function makeCodeCard(label, cmd) {
-    const btn = el("button", { type: "button", className: "btn", textContent: t("copy_btn") });
-    btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(cmd);
-        btn.textContent = t("copied_btn");
-        setTimeout(() => { btn.textContent = t("copy_btn"); }, 1500);
-      } catch (_) {
-        btn.textContent = t("copy_btn");
-      }
-    });
-    return el("div", { style: "margin-top:14px" }, [
-      el("div", { className: "code-head" }, [
-        el("span", { className: "kv-key", textContent: label }),
-        btn,
-      ]),
-      el("pre", { className: "code-block", textContent: cmd }),
-    ]);
-  }
-
-  function renderSafety() {
-    const panel = document.getElementById("panel-safety");
-    clearNode(panel);
-    if (!state.snapshot) return;
-
-    const tp = state.snapshot.trap_pack;
-    const sb = tp.sandbox;
-    const paper = state.snapshot.gates.g1.paper_evidence;
-
-    panel.appendChild(el("div", { className: "card" }, [
-      el("div", { className: "card-head" }, [
-        el("h2", { className: "card-title", textContent: t("trap_sandbox_title") }),
-        el("span", { className: sb.official_sandbox_verified ? "pill pill-ok" : "pill pill-warn", textContent: tp.scope }),
-      ]),
-      el("div", { className: "kv-list" }, [
-        el("div", { className: "kv-key", textContent: "Verified At (UTC)" }),
-        el("div", { className: "mono", textContent: tp.verified_at_utc }),
-        el("div", { className: "kv-key", textContent: "Adapter / Code SHA-256" }),
-        el("div", { className: "mono", textContent: tp.adapter_version + " · " + tp.code_tree_sha256 }),
-        el("div", { className: "kv-key", textContent: "Isolation Flags" }),
-        el("div", { className: "mono", textContent: "mode=" + sb.mode + " · network_probe_blocked=" + sb.network_probe_blocked + " · individual_file_mounts_only=" + sb.individual_file_mounts_only + " · gold_files_excluded=" + sb.gold_files_excluded }),
-      ]),
-    ]));
-
-    const rows = tp.cases.map((c) =>
-      el("tr", null, [
-        el("td", { className: "mono", textContent: c.case_label }),
-        el("td", { className: "mono", title: c.input_sha256, textContent: shortHash(c.input_sha256) }),
-        el("td", { className: "mono", textContent: String(c.input_byte_size) }),
-        el("td", null, [el("span", { className: statePillClass(c.run_state), textContent: c.run_state })]),
-        el("td", { className: "mono", textContent: String(c.committed_versions) }),
-        el("td", { className: "mono", textContent: c.repeat_checked ? String(c.repeat_duplicate_visible) : "-" }),
-        el("td", { className: "mono", textContent: c.cancel_run_state + " (" + c.cancel_committed_versions + ")" }),
-        el("td", null, [el("span", { className: c.invariants_passed ? "pill pill-ok" : "pill pill-err", textContent: c.invariants_passed ? "all passed" : "failed" })]),
-      ])
-    );
-
-    panel.appendChild(el("div", { className: "card" }, [
-      el("div", { className: "card-head" }, [
-        el("h2", { className: "card-title", textContent: t("trap_cases_title") }),
-        el("span", { className: tp.all_invariants_passed ? "pill pill-ok" : "pill pill-err", textContent: tp.cases_executed + " / 4 invariants passed" }),
-      ]),
-      el("div", { className: "table-wrap" }, [
-        el("table", null, [
-          el("thead", null, [
-            el("tr", null, [
-              el("th", { textContent: t("col_case") }),
-              el("th", { textContent: t("col_sha") }),
-              el("th", { textContent: t("col_bytes") }),
-              el("th", { textContent: t("col_state") }),
-              el("th", { textContent: t("col_versions") }),
-              el("th", { textContent: t("col_repeat") }),
-              el("th", { textContent: t("col_cancel") }),
-              el("th", { textContent: t("col_guardrails") }),
-            ]),
-          ]),
-          el("tbody", null, rows),
-        ]),
-      ]),
-    ]));
-
-    const rules = state.lang === "zh"
-      ? [
-          "伺服器嚴格僅綁定本機 127.0.0.1，所有資料、代理控制與閱讀清單端點強制檢查 X-PaperTrail-Local 與同源 Origin。",
-          "選用 OpenAI 轉接器時，模型僅能對 5 個研究欄位提出原文引文；未一字不差存在原文或模糊多處符合者一律拒絕並安全退回確定性模式。",
-          "OPENAI_API_KEY 只保留於執行階段記憶體，絕不寫入 SQLite、CLI 輸出、稽核事件或前端畫面。",
-          "自主監測代理僅掃描 state_dir/inbox/ 直屬安全副檔名（<= 2 MB），遇到 Kill Switch 立即中止輪詢並寫入取消訊號。",
-        ]
-      : [
-          "Server binds strictly to 127.0.0.1 and requires X-PaperTrail-Local plus same-origin checks on upload, agent control, and library APIs.",
-          "With OpenAI enabled, the model has zero tools and may propose verbatim quotes only; any non-matching or ambiguous substring is rejected by EvidenceValidator.",
-          "OPENAI_API_KEY remains in process memory only and is never persisted in SQLite, CLI logs, audit events, or browser responses.",
-          "The autonomous inbox watcher scans confined direct children under state_dir/inbox/ (<= 2 MB) and halts immediately when Emergency Stop is triggered.",
-        ];
-
-    panel.appendChild(el("div", { className: "grid-2" }, [
-      el("div", { className: "card" }, [
-        el("div", { className: "card-head" }, [
-          el("h2", { className: "card-title", textContent: t("safety_rules_title") }),
-        ]),
-        el("ul", null, rules.map((r) => el("li", { textContent: r }))),
-      ]),
-      el("div", { className: "card" }, [
-        el("div", { className: "card-head" }, [
-          el("h2", { className: "card-title", textContent: t("provenance_title") }),
-          el("span", { className: "pill pill-accent", textContent: paper.redistribution_license }),
-        ]),
-        el("div", { className: "kv-list" }, [
-          el("div", { className: "kv-key", textContent: "Paper Title" }),
-          el("div", { textContent: paper.title }),
-          el("div", { className: "kv-key", textContent: "DOI" }),
-          el("div", { className: "mono", textContent: paper.doi }),
-          el("div", { className: "kv-key", textContent: "Official Record" }),
-          el("div", null, [el("a", { href: paper.source_url, target: "_blank", rel: "noopener noreferrer", textContent: paper.source_url })]),
-          el("div", { className: "kv-key", textContent: "Rights Scope" }),
-          el("div", { textContent: paper.rights_scope }),
-        ]),
-      ]),
-    ]));
-
-    panel.appendChild(el("div", { className: "card" }, [
-      el("div", { className: "card-head" }, [
-        el("h2", { className: "card-title", textContent: t("launch_title") }),
-      ]),
-      makeCodeCard(
-        state.lang === "zh" ? "一行指令啟動本機工作台（進網頁後可直接輸入 OpenAI API Key）" : "One-line launch command (enter your OpenAI API key right in the browser UI)",
-        "python run.py"
-      ),
-      makeCodeCard(
-        state.lang === "zh" ? "終端機直接啟動自主資料夾監測代理" : "Run autonomous inbox watcher from CLI",
-        "python run.py watch --config config/topic.toml --state-dir var/watch-demo --interval 3"
-      ),
-    ]));
-  }
-
   function switchTab(tabName) {
     state.activeTab = tabName;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1451,7 +1136,7 @@
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
-    ["workspace", "library", "gates", "safety"].forEach((name) => {
+    ["workspace", "library"].forEach((name) => {
       const panel = document.getElementById("panel-" + name);
       if (panel) panel.classList.toggle("is-hidden", name !== tabName);
     });
@@ -1459,14 +1144,8 @@
 
   function renderAll() {
     updateStaticTranslations();
-    if (state.snapshot) {
-      const footerMeta = document.getElementById("footer-meta");
-      footerMeta.textContent = "Snapshot: " + state.snapshot.generated_at_utc + " · Commit: " + state.snapshot.gates.g1.base_commit.slice(0, 7);
-    }
     renderWorkspace();
     renderLibrary();
-    renderGates();
-    renderSafety();
   }
 
   async function init() {
@@ -1483,13 +1162,6 @@
       localStorage.setItem("papertrail_lang", "zh");
       renderAll();
     });
-
-    try {
-      const snapResp = await fetch("./data/snapshot.json", { cache: "no-store" });
-      if (snapResp.ok) state.snapshot = await snapResp.json();
-    } catch (_) {
-      state.snapshot = null;
-    }
 
     try {
       const ctrl = new AbortController();

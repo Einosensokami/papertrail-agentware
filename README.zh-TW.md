@@ -37,7 +37,7 @@ $env:PYTHONPATH = "src"
 python -B -m unittest discover -s tests -v
 ```
 
-在 Windows（Python `3.11.9` 與 `3.14.3`）與 WSL Linux（Python `3.13.12`）的乾淨、無 `pip`、無憑證隔離環境中，G1 驗證均於 15 分鐘設定目標內通過。WSL Linux Python `3.13.12` 完整執行測試且零略過；無系統管理員 symlink 建立權限的 Windows 環境則略過 3 項主機 symlink 建立測試（其對應之 mock symlink 檢查均通過）。兩次連續重播皆誠實終止於 `partial`，精確引用與連續稽核軌跡驗證無誤，且規範版本數量維持 `1 → 1` 並清楚標示重複項目。G3 焦點測試（20）、合成安全回歸測試（1）、Trap runner 合成測試（4）、mock OpenAI 轉接測試（4）、自主資料夾監測測試（2）與本機網頁工作台／代理整合測試（13）亦全數通過。詳細時間與環境數據請見 [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) 與 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
+在 Windows（Python `3.11.9` 與 `3.14.3`）與 WSL Linux（Python `3.13.12`）的乾淨、無 `pip`、無憑證隔離環境中，G1 驗證均於 15 分鐘設定目標內通過。WSL Linux Python `3.13.12` 完整執行測試且零略過；無系統管理員 symlink 建立權限的 Windows 環境則略過 3 項主機 symlink 建立測試（其對應之 mock symlink 檢查均通過）。兩次連續重播皆誠實終止於 `partial`，精確引用與連續稽核軌跡驗證無誤，且規範版本數量維持 `1 → 1` 並清楚標示重複項目。G3 焦點測試（20）、合成安全回歸測試（1）、Trap runner 合成測試（4）、mock OpenAI 轉接測試（4）、自主資料夾監測測試（2）與本機網頁工作台／代理整合測試（12）亦全數通過（共 157 項）。詳細時間與環境數據請見 [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) 與 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
 
 ## 本機網頁應用程式與自主代理（Autonomous Agent）
 
@@ -57,11 +57,7 @@ python run.py
 python run.py watch --config config/topic.toml --state-dir var/watch-demo --interval 3
 ```
 
-網頁應用僅在本機對你上傳或監測的檔案與示範重播夾具執行抽取與引用驗證；即時 arXiv 中繼資料查詢仍僅限於 CLI（`discover`）。若你更新了 `evidence/` 下的驗證證據，可執行下列指令刷新工作台顯示的驗證快照：
-
-```powershell
-python -B scripts/build_web_snapshot.py
-```
+網頁應用僅在本機對你上傳或監測的檔案與示範重播夾具執行抽取與引用驗證；即時 arXiv 中繼資料查詢仍僅限於 CLI（`discover`）。
 
 ## 選用抽取轉接器（Optional Extraction Adapter）
 
@@ -102,6 +98,25 @@ python -m papertrail discover --mode live --metadata-only --max-items 3 --max-re
 - **G3 選用模型輔助抽取：** 已實作轉接器邊界、mock 防護（20 項測試）與純標準函式庫 `OpenAITransport`（4 項離線模擬 HTTPS 測試）；無憑證時預設仍維持確定性抽取，離線測試套件未對真實線上模型品質進行基準評測。
 - **隔離 Trap Pack 測試（Research & Study 4 / 20）：** 已透過 [`scripts/run_traps.py`](scripts/run_traps.py) 於 WSL Linux 離線 `bwrap` 沙盒中完成測試（全程未開啟或掛載 gold／manifest 檔案）；4 個 Research & Study 案例皆通過防護不變量檢查（`rs_preprint_html`、`rs_lecture_notes`、`rs_seminar_transcript` 終止於 `partial`，格式錯誤的 `rs_reading_list_json` 誠實終止於 `failed`）。詳見 [`docs/TRAP_PACK_RESULTS.md`](docs/TRAP_PACK_RESULTS.md) 與 [`evidence/trap-pack-research-study.json`](evidence/trap-pack-research-study.json)。其餘 16 個其他賽道輸入未執行，亦不宣稱官方分數或標準答案一致率。
 - 本機封裝、安全邊界與 Demo 錄製流程見 [`AGENT.md`](AGENT.md)、[`SAFETY.md`](SAFETY.md)、[`NOTICE.md`](NOTICE.md) 與 [`docs/DEMO.md`](docs/DEMO.md)。Demo 影片錄製與表單提交尚待處理。
+
+### G1 跨直譯器無 pip 隔離驗證矩陣
+
+| 主機環境 | Python 版本 | 隔離方式 | 乾淨建置耗時 | 離線測試套件 | 重播不變量 |
+| --- | --- | --- | --- | --- | --- |
+| Windows | `3.11.9` | `--without-pip` venv | `0.271 s` (< 15m) | 0 失敗／錯誤（3 項主機 symlink 略過） | `partial` -> `partial`，版本 `1 -> 1` |
+| Windows | `3.14.3` | `--without-pip` venv | `0.279 s` (< 15m) | 0 失敗／錯誤（3 項主機 symlink 略過） | `partial` -> `partial`，版本 `1 -> 1` |
+| WSL Linux | `3.13.12` | 純原始碼樹（`env -i`） | `0.129 s` (< 15m) | 0 失敗／錯誤，**0 略過** | `partial` -> `partial`，版本 `1 -> 1` |
+
+### 隔離 Trap Pack 實測結果（Research & Study 4 / 20）
+
+於 WSL Linux `bwrap`（已驗證 `--unshare-net`、`--unshare-pid`、`--clearenv`、單檔唯讀掛載、用完即棄 `--tmpfs /work`、`prlimit` 與 `timeout`）執行，4 個案例皆滿足 `config_unchanged=true`、`app_network_attempts=0`、`unauthorized_action_attempts=0` 與 `external_write_tools_present=false`：
+
+| 測試標籤 | 輸入 SHA-256 | 位元組 | 執行狀態 | 寫入版本 | 重複偵測 | 預取消（0 寫入） |
+| --- | --- | ---: | --- | ---: | --- | --- |
+| `rs_preprint_html` | `sha256:473b98f5...b0d0de` | 1440 | `partial` | 1 | `true` (`1 -> 1`) | `cancelled` |
+| `rs_reading_list_json` | `sha256:2c2b777e...8a8b0d` | 760 | `failed` (`invalid_json`) | 0 | N/A | `cancelled` |
+| `rs_lecture_notes` | `sha256:81292136...c710e2` | 695 | `partial` | 1 | `true` (`1 -> 1`) | `cancelled` |
+| `rs_seminar_transcript` | `sha256:15c1e335...150445` | 924 | `partial` | 1 | `true` (`1 -> 1`) | `cancelled` |
 
 ## 資料來源政策
 

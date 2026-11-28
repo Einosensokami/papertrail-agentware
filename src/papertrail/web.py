@@ -373,19 +373,6 @@ def create_server(
                     self._send_json(HTTPStatus.OK, self._agent_status_payload())
                     return
 
-                if path == "/api/snapshot":
-                    snap_file = _safe_static_path(confined_web, "/data/snapshot.json")
-                    if snap_file is None:
-                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "snapshot_not_found"})
-                        return
-                    self._send_bytes(
-                        HTTPStatus.OK,
-                        "application/json; charset=utf-8",
-                        snap_file.read_bytes(),
-                        is_api=True,
-                    )
-                    return
-
                 if path == "/api/library":
                     if not self._check_local_origin():
                         return

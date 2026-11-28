@@ -20,10 +20,6 @@ from papertrail.contracts import RunConfig
 from papertrail.workflow import SQLiteStore
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT / "scripts") not in sys.path:
-    sys.path.insert(0, str(ROOT / "scripts"))
-
-import build_web_snapshot  # noqa: E402
 
 
 class WebDashboardTests(unittest.TestCase):
@@ -58,29 +54,24 @@ class WebDashboardTests(unittest.TestCase):
             exc.close()
             return exc.code, dict(exc.headers), body
 
-    def test_snapshot_generator_is_sanitized_and_leak_free(self):
-        snapshot = build_web_snapshot.build_web_snapshot(ROOT)
-        serialized = json.dumps(snapshot, sort_keys=True, ensure_ascii=True)
-        self.assertEqual(snapshot["schema_version"], 1)
-        self.assertEqual(snapshot["gates"]["g1"]["status"], "passed")
-        self.assertEqual(snapshot["gates"]["g2"]["g2_status"], "passed")
-        self.assertEqual(snapshot["trap_pack"]["cases_executed"], 4)
-        self.assertNotIn("We ask whether", serialized)
-        self.assertNotIn("Downloads", serialized)
-        self.assertNotIn("agentware-trap-pack", serialized)
-
     def test_server_rejects_non_loopback_host(self):
         with self.assertRaisesRegex(ValueError, "loopback_host_required"):
             web.create_server(ROOT / "web", self.config, self.state, host="0.0.0.0", port=0)
 
     def test_static_files_security_headers_and_path_confinement(self):
-        for path in ("/", "/styles.css", "/app.js", "/data/snapshot.json"):
+        for path in ("/", "/styles.css", "/app.js"):
             status, headers, body = self._request(path)
             self.assertEqual(status, 200, path)
             self.assertTrue(len(body) > 0)
             self.assertIn("default-src 'self'", headers.get("Content-Security-Policy", ""))
             self.assertEqual(headers.get("X-Content-Type-Options"), "nosniff")
             self.assertEqual(headers.get("X-Frame-Options"), "DENY")
+            if path == "/":
+                html_text = body.decode("utf-8")
+                self.assertIn("panel-workspace", html_text)
+                self.assertIn("panel-library", html_text)
+                self.assertNotIn("panel-gates", html_text)
+                self.assertNotIn("panel-safety", html_text)
 
         for bad_path, expected_codes in (("/../README.md", (403, 404)), ("/_secret.txt", (403, 404)), ("/.env", (403, 404)), ("/missing.js", (404,))):
             status, _, _ = self._request(bad_path)

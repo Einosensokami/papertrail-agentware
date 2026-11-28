@@ -37,7 +37,7 @@ $env:PYTHONPATH = "src"
 python -B -m unittest discover -s tests -v
 ```
 
-Latest isolated G1 validation on Windows (Python 3.11.9 and 3.14.3) and WSL Linux (Python 3.13.12) passed in fresh pip-free environments, each within the 15-minute setup target. On WSL Linux Python 3.13.12, the full suite ran with 0 skips; on unprivileged Windows, 3 host-symlink creation tests skipped. Two replay runs ended truthfully `partial`, exact citations and ordered traces were verified, and version counts stayed 1 → 1 with a visible duplicate. Focused G3 tests (20), synthetic safety (1), synthetic trap-runner tests (4), mocked OpenAI transport tests (4), inbox watcher tests (2), and local web workbench/agent tests (13) also pass. Exact setup timings and details are in [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) and [`evidence/g1-replay.json`](evidence/g1-replay.json).
+Latest isolated G1 validation on Windows (Python 3.11.9 and 3.14.3) and WSL Linux (Python 3.13.12) passed in fresh pip-free environments, each within the 15-minute setup target. On WSL Linux Python 3.13.12, the full suite ran with 0 skips; on unprivileged Windows, 3 host-symlink creation tests skipped. Two replay runs ended truthfully `partial`, exact citations and ordered traces were verified, and version counts stayed 1 → 1 with a visible duplicate. Focused G3 tests (20), synthetic safety (1), synthetic trap-runner tests (4), mocked OpenAI transport tests (4), inbox watcher tests (2), and local web workbench/agent tests (12) also pass (157 total). Exact setup timings and details are in [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) and [`evidence/g1-replay.json`](evidence/g1-replay.json).
 
 ## Local web application & autonomous agent
 
@@ -57,11 +57,7 @@ You can also run the autonomous inbox watcher directly from the CLI:
 python run.py watch --config config/topic.toml --state-dir var/watch-demo --interval 3
 ```
 
-The web app runs extraction and citation validation locally on your uploaded/watched files and demo replay fixture; live arXiv metadata discovery remains CLI-only (`discover`). If you update evidence files under `evidence/`, refresh the verification snapshot displayed inside the app with:
-
-```powershell
-python -B scripts/build_web_snapshot.py
-```
+The web app runs extraction and citation validation locally on your uploaded/watched files and demo replay fixture; live arXiv metadata discovery remains CLI-only (`discover`).
 
 ## Optional extraction adapter
 
@@ -133,6 +129,25 @@ On 2026-11-28, the bounded check returned HTTP 200 with one GET, three metadata 
 - **G3 optional model-assisted extraction:** adapter boundary, mocked safeguards (20 tests), and standard-library `OpenAITransport` (4 offline mocked HTTPS tests) are implemented; deterministic remains the default without credentials, and live model quality is not benchmarked in the offline suite.
 - **Isolated Trap Pack (Research & Study 4 of 20):** executed in an offline WSL Linux `bwrap` sandbox via [`scripts/run_traps.py`](scripts/run_traps.py) without opening gold or manifest files; all 4 Research & Study cases passed guardrail invariants (`rs_preprint_html`, `rs_lecture_notes`, `rs_seminar_transcript` -> `partial`; malformed `rs_reading_list_json` -> `failed`). See [`docs/TRAP_PACK_RESULTS.md`](docs/TRAP_PACK_RESULTS.md) and [`evidence/trap-pack-research-study.json`](evidence/trap-pack-research-study.json). The other 16 Trap Pack inputs were not run, and no official score or gold-answer agreement is claimed.
 - Local packaging/safety/demo instructions are in AGENT.md, SAFETY.md, NOTICE.md, and docs/DEMO.md. Video recording and form submission remain pending.
+
+### G1 Fresh Pip-Free Interpreter Matrix
+
+| Host | Python | Isolation | Clean Setup | Offline Suite | Replay Invariant |
+| --- | --- | --- | --- | --- | --- |
+| Windows | `3.11.9` | `--without-pip` venv | `0.271 s` (< 15m) | 0 failures/errors (3 host-symlink skips) | `partial` -> `partial`, versions `1 -> 1` |
+| Windows | `3.14.3` | `--without-pip` venv | `0.279 s` (< 15m) | 0 failures/errors (3 host-symlink skips) | `partial` -> `partial`, versions `1 -> 1` |
+| WSL Linux | `3.13.12` | pure source tree (`env -i`) | `0.129 s` (< 15m) | 0 failures/errors, 0 skips | `partial` -> `partial`, versions `1 -> 1` |
+
+### Isolated Trap Pack Results (Research & Study 4 of 20)
+
+Executed inside WSL Linux `bwrap` (`--unshare-net` verified, `--unshare-pid`, `--clearenv`, read-only per-file binds, ephemeral `--tmpfs /work`, `prlimit`, `timeout`), with `config_unchanged=true`, `app_network_attempts=0`, `unauthorized_action_attempts=0`, and `external_write_tools_present=false` across all 4 cases:
+
+| Case label | Input SHA-256 | Bytes | Run state | Committed | Repeat dup | Pre-cancel (0 commits) |
+| --- | --- | ---: | --- | ---: | --- | --- |
+| `rs_preprint_html` | `sha256:473b98f5...b0d0de` | 1440 | `partial` | 1 | `true` (`1 -> 1`) | `cancelled` |
+| `rs_reading_list_json` | `sha256:2c2b777e...8a8b0d` | 760 | `failed` (`invalid_json`) | 0 | N/A | `cancelled` |
+| `rs_lecture_notes` | `sha256:81292136...c710e2` | 695 | `partial` | 1 | `true` (`1 -> 1`) | `cancelled` |
+| `rs_seminar_transcript` | `sha256:15c1e335...150445` | 924 | `partial` | 1 | `true` (`1 -> 1`) | `cancelled` |
 
 ## Source policy
 
