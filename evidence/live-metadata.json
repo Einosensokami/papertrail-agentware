@@ -1,0 +1,26 @@
+{
+  "bounds": {
+    "deadline_seconds": 15,
+    "max_items": 3,
+    "max_requests": 1,
+    "request_timeout_seconds": 10,
+    "response_byte_cap": 2000000,
+    "retries": 0
+  },
+  "byte_count": 8934,
+  "candidate_count": 3,
+  "digest": "sha256:cdfa21d8c2dece211a57191aa6c9a9fa02f15d752c964a9944c6a86b6534e129",
+  "endpoint": "https://export.arxiv.org/api/query",
+  "error_code": null,
+  "g2_status": "passed",
+  "http_status": 200,
+  "provenance": "arxiv_legacy_atom_metadata",
+  "query": "all:\"retrieval-augmented generation\" AND all:evaluation",
+  "rejection_count": 0,
+  "request_count": 1,
+  "request_count_semantics": "HTTP GET attempts after verified TLS connection",
+  "result_count": 3,
+  "status": "metadata_ok",
+  "timestamp_utc": "2026-11-28T01:14:06.281608+00:00",
+  "truncated": false
+}

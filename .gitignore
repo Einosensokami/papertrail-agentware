@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+var/
+.venv/
+.env
+.env.*
+!.env.example
+
+# Local planning artifacts contain machine-specific paths and are not project deliverables.
+docs/PLANNER_RESPONSE.md
+docs/PLAN_AMEND_PROMPT.md
+docs/REVIEW_PROMPT.md
+run-plan-amend.sh
+run-planner.sh
+run-review.sh

@@ -1,0 +1,7 @@
+# Proposed demo default only; this is not a claim about the user's personal topic.
+topic = "Retrieval-augmented generation evaluation"
+query = "all:\"retrieval-augmented generation\" AND all:evaluation"
+
+# Unit 1 defaults: no live access or model adapter is enabled by this file.
+acquisition_mode = "replay"
+extraction_mode = "deterministic"
