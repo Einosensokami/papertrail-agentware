@@ -56,6 +56,12 @@ def build_parser():
         child = commands.add_parser(command)
         child.add_argument("--state-dir", required=True)
         child.add_argument("--run-id", required=True)
+    serve = commands.add_parser("serve", help="Local-only web workbench and file-upload API (127.0.0.1)")
+    serve.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--config", default="config/topic.toml")
+    serve.add_argument("--state-dir", default="var/web-demo")
+    serve.add_argument("--open", action="store_true", help="Open the local workbench URL in your browser")
     return parser
 
 
@@ -123,6 +129,42 @@ def main(argv=None, *, transports=None):
     args = build_parser().parse_args(argv)
     try:
         state = _confined(args.state_dir)
+        if args.command == "serve":
+            import threading
+            import webbrowser
+            from .web import create_server
+
+            server = create_server(
+                _confined(ROOT / "web"),
+                _confined(args.config),
+                state,
+                host=args.host,
+                port=args.port,
+            )
+            url = f"http://{args.host}:{server.server_port}"
+            print(
+                json.dumps(
+                    {
+                        "listening": url,
+                        "mode": "local_interactive",
+                        "live_discovery_enabled": False,
+                    },
+                    sort_keys=True,
+                    ensure_ascii=True,
+                ),
+                flush=True,
+            )
+            if args.open:
+                timer = threading.Timer(0.25, webbrowser.open, args=(url,))
+                timer.daemon = True
+                timer.start()
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                server.server_close()
+            return 0
         if args.command in ("run", "discover"):
             live = args.command == "discover"
             if live and state != _confined(ROOT / "var" / "live-check"):

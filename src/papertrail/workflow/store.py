@@ -355,3 +355,14 @@ class SQLiteStore:
         if not re.fullmatch(r"[a-f0-9]{32}", run_id):
             raise ValueError("invalid generated run id")
         return self.confined_path(Path("runs") / run_id / "brief.md")
+
+    def list_runs(self, limit: int = 25):
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValueError("limit must be between 1 and 100")
+        with self._connection() as db:
+            rows = db.execute("SELECT run_id FROM runs ORDER BY rowid DESC LIMIT ?", (limit,)).fetchall()
+        return tuple(self.get_summary(row["run_id"]) for row in rows)
+
+    def version_count(self) -> int:
+        with self._connection() as db:
+            return int(db.execute("SELECT COUNT(*) FROM versions").fetchone()[0])

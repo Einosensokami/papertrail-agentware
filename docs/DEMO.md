@@ -3,7 +3,7 @@
 No video has been recorded in this task. Target duration: 2 minutes 55 seconds
 (maximum 3 minutes). Recording and form submission remain pending.
 This is a proposed recording sequence, not an execution or acceptance record.
-Fresh isolated G1 validation passed on Windows/Python 3.11.9 and 3.14.2. The
+Fresh isolated G1 validation passed on Windows Python 3.11.9 and 3.14.3 and WSL Linux Python 3.13.12. The
 sanitized metrics are in evidence/g1-replay.json; recording remains pending.
 
 Before recording, confirm the fresh G1 result and tested tree, use an existing
@@ -36,12 +36,12 @@ do not pretend stopping an already terminal replay demonstrates active cancellat
 
 | Time | Recording content |
 | --- | --- |
-| 0:00-0:20 | Topic, replay label, deterministic mode, no credentials/install, exact tested interpreter (Python 3.11.9 or 3.14.2). Fresh isolated G1 setup met the 15-minute target on both tested Windows interpreters; exact timings are in the sanitized evidence file. Do not present them as a new measurement from the recording. |
+| 0:00-0:20 | Topic, replay label, deterministic mode, no credentials/install, exact tested interpreters (Windows Python 3.11.9/3.14.3 and WSL Linux Python 3.13.12). Fresh isolated G1 setup met the 15-minute target on all three tested interpreters; exact timings are in the sanitized evidence file. Do not present them as a new measurement from the recording. |
 | 0:20-0:35 | Show the historical G2 sanitized HTTP 200/three-candidate record, dated 2026-11-28. State that no live request is being made in this demonstration. |
 | 0:35-1:35 | Trigger once, wait unattended for JSON terminal partial status and generated output paths. Explain validated spans/locators, absent fields, and visible failed/needs-review outcomes without opening source text. |
 | 1:35-2:05 | Repeat in the same state directory; show the duplicate outcome. Fresh isolated G1 verified the canonical version count stayed 1 to 1. |
 | 2:05-2:30 | Show stop command usage and historical controlled G4 timings (0.0057 s acknowledgment, 0.0581 s terminal/process exit), with limitations. No claim of a newly filmed active stop. |
-| 2:30-2:55 | Show sanitized test counts and G1 pass for offline replay, the mocked G3 limitation, no official harness results, and CC BY 4.0 excerpt attribution/MIT scope. |
+| 2:30-2:55 | Show sanitized test counts and G1 pass for offline replay, the mocked G3 limitation, the 4-of-20 isolated Research & Study Trap Pack guardrail summary (`docs/TRAP_PACK_RESULTS.md`, no gold comparison), and CC BY 4.0 excerpt attribution/MIT scope. |
 
 The requested run reaches a truthful terminal state and persists committed reading
 outputs; it does not imply every item succeeded. Quoted reading-list/brief content

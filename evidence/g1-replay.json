@@ -4,40 +4,61 @@
   "mechanical_checks": "passed",
   "overall_gate_passed": true,
   "gate_blockers": [],
-  "verified_at_utc": "2026-11-28T10:25:28+00:00",
-  "base_commit": "60545d1dffa3e00588db95cf65dd98c52edfaba1",
+  "verified_at_utc": "2026-11-28T11:13:25+00:00",
+  "base_commit": "a2a9be15ef92f285487537caa6f8266fbdd4ebad",
   "branch": "main",
-  "validated_worktree_snapshot_sha256": "b91fa9059e53a49c6086f2a595b12401d9139eefc7548aed0b53fdbaa6ac17d2",
-  "eligible_source_files": 54,
+  "validated_worktree_snapshot_sha256": "db52eba866078e4e109d9ec9dfaab5d04c1c2a9bf306228dd3b32473fd8311af",
+  "eligible_source_files": 65,
   "source_fixture_sha256": "b2fdab581234535e83c0025c522a5ac17e579cde3d3bf6f165cbca09738ba5a9",
   "environment": {
-    "os": "Windows",
+    "hosts": ["Windows", "WSL_Linux"],
     "credential_environment_variables_passed": 0,
     "pip_in_fresh_environments": false,
     "user_site_packages_enabled": false
   },
   "validation_runs": [
     {
+      "host": "Windows",
       "python": "3.11.9",
-      "verified_at_utc": "2026-11-28T10:25:15+00:00",
-      "clean_setup_seconds": 0.501,
+      "isolation": "venv_without_pip",
+      "verified_at_utc": "2026-11-28T11:12:40+00:00",
+      "clean_setup_seconds": 0.271,
       "clean_setup_under_15_minutes": true,
       "offline_unittest": {
         "status": "passed",
-        "tests_run": 135,
+        "tests_run": 139,
         "failures": 0,
         "errors": 0,
-        "skipped": 0
+        "skipped": 3,
+        "skip_reason": "unprivileged_windows_host_symlink_creation"
       }
     },
     {
-      "python": "3.14.2",
-      "verified_at_utc": "2026-11-28T10:25:28+00:00",
-      "clean_setup_seconds": 0.518,
+      "host": "Windows",
+      "python": "3.14.3",
+      "isolation": "venv_without_pip",
+      "verified_at_utc": "2026-11-28T11:13:05+00:00",
+      "clean_setup_seconds": 0.279,
       "clean_setup_under_15_minutes": true,
       "offline_unittest": {
         "status": "passed",
-        "tests_run": 135,
+        "tests_run": 139,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 3,
+        "skip_reason": "unprivileged_windows_host_symlink_creation"
+      }
+    },
+    {
+      "host": "WSL_Linux",
+      "python": "3.13.12",
+      "isolation": "pure_source_tree_env_i",
+      "verified_at_utc": "2026-11-28T11:13:25+00:00",
+      "clean_setup_seconds": 0.129,
+      "clean_setup_under_15_minutes": true,
+      "offline_unittest": {
+        "status": "passed",
+        "tests_run": 139,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -45,7 +66,7 @@
     }
   ],
   "replay": {
-    "command": "python -m papertrail run --mode replay --config config/topic.toml --state-dir var/g1-demo",
+    "command": "python -B -m papertrail run --mode replay --config config/topic.toml --state-dir var/g1-demo",
     "live_discovery_invoked": false,
     "runs_per_interpreter": 2,
     "terminal_states_per_interpreter": ["partial", "partial"],
@@ -78,8 +99,8 @@
   "limitations": [
     "Abstract excerpts only; missing fields and synthetic failure cases keep each run truthfully partial.",
     "Fresh pip-free G1 setup/replay and the full offline suite were verified on each recorded Python version; installed-package behavior was not tested.",
+    "On unprivileged Windows without Developer Mode symlink support, 3 host-symlink creation tests skipped while mock symlink checks passed; all 139 tests passed with 0 skips on WSL Linux Python 3.13.12.",
     "Author claims are not independent scientific validation.",
-    "G1 does not assess G2/G3/G4 or official Trap Pack results.",
-    "No official Trap Pack harness, real model/provider invocation, or full-text extraction was performed."
+    "G1 does not assess G2/G3/G4; official Trap Pack results are limited to the 4 Research & Study inputs in evidence/trap-pack-research-study.json without gold-answer comparison."
   ]
 }

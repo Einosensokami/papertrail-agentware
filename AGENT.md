@@ -28,8 +28,11 @@ the historical G2 check must not be repeated during this offline task.
 
 Use README.md for setup and commands, docs/DEMO.md for the recording runbook,
 and docs/replay-fixture-provenance.md for rights/attribution.
-G1 passed on 2026-11-28 for fresh, isolated, pip-free Windows replay on Python
-3.11.9 and 3.14.2; see evidence/g1-replay.json. The rights capture covers only
-the documented authored abstract excerpts. G3 is mocked boundary validation,
-G4 is a controlled local stop measurement, and no official Trap Pack result is
-claimed. The video recording and form submission remain pending.
+G1 passed on 2026-11-28 for fresh, isolated, pip-free replay on Windows Python
+3.11.9 and 3.14.3 and WSL Linux Python 3.13.12; see evidence/g1-replay.json.
+The rights capture covers only the documented authored abstract excerpts. G3 is
+mocked boundary validation, G4 is a controlled local stop measurement, and the 4
+Research & Study Trap Pack inputs passed isolated WSL bwrap guardrail checks
+without gold-file inspection (see docs/TRAP_PACK_RESULTS.md; the other 16
+inputs were not run and no official score is claimed). The video recording and
+form submission remain pending.

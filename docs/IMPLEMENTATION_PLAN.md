@@ -19,7 +19,7 @@ Official rules are carried forward from the previously verified project brief, n
 
 The supplied runtime observations for the 4050 WSL host are: **Python 3.13.12 is present**, `python3 -m pip` reports **no pip module**, and **`uv` is absent**. These observations are not application test results and were not rechecked in this revision. Do not install system packages or change anything outside the repository for this task.
 
-Keep **Python >=3.11 as the compatibility target**. Fresh isolated Windows G1 runs and full offline suites passed on Python 3.11.9 and 3.14.2; focused G3 and synthetic-safety tests also passed on both. Python 3.13.12 remains untested. These results establish the tested Windows interpreters, not every Python/platform combination.
+Keep **Python >=3.11 as the compatibility target**. Fresh isolated G1 runs and full offline suites passed on Windows Python 3.11.9 and 3.14.3 (with 3 unprivileged host-symlink skips) and WSL Linux Python 3.13.12 (0 skips); focused G3, synthetic-safety, and synthetic trap-runner tests also passed on all three. These results establish the tested Windows and WSL Linux interpreters, not every Python/platform combination.
 
 Design the core for a stranger's **under-15-minute setup** using an existing compatible Python with `sqlite3`: no pip, `uv`, virtual environment, editable install, dependency download, or requirements lock is required. Use the source tree directly with planned commands `PYTHONPATH=src python3 -m papertrail ...` and `python3 -m unittest discover -s tests -v`. Make tests import `src` through a repository-local standard-library bootstrap so that the latter command works as written; include package markers needed for recursive `unittest` discovery. At the original planning stage no setup time was established; the historical G1 mechanical record below now reports the measured setup.
 
@@ -230,5 +230,10 @@ the actual runtime model/effort.
 
 An earlier agent/sandbox run reported a Git-dependent environment error and
 platform-dependent skips; those results are retained as historical and are not
-merged with the controller's current Windows runs. The exact current validation
+merged with the current validation runs. The exact current validation
 matrix and scope limitations are recorded in `docs/local-follow-up-validation.md`.
+
+## Follow-up G1 (3 interpreters) and isolated Research & Study Trap Pack verification — 2026-11-28
+
+- **Isolated Trap Pack (Research & Study, 4 of 20 inputs):** executed via `scripts/run_traps.py` (`trap_adapter_v1`) inside an offline WSL Linux `bwrap` namespace (`--unshare-net`, `--unshare-pid`, `--clearenv`, read-only individual file binds, ephemeral `--tmpfs /work`, `prlimit`, and `timeout`), without opening or mounting `EXPECTED.md` or `manifest.json`. All 4 cases passed PaperTrail guardrail invariants; sanitized output is recorded in `evidence/trap-pack-research-study.json` and `docs/TRAP_PACK_RESULTS.md`. The remaining 16 inputs were not run, and no official score or gold-answer comparison is claimed.
+- **Fresh isolated G1 validation (3 interpreters):** verified on Windows Python 3.11.9 (`--without-pip` venv), Windows Python 3.14.3 (`--without-pip` venv), and WSL Linux Python 3.13.12 (pure source tree), each passing 139 tests (0 skips on WSL Linux; 3 unprivileged host-symlink skips on Windows) and two consecutive replay runs with preserved `1 -> 1` canonical version counts, contiguous audit traces, and exact citation consistency. Exact setup timings and environment details are in `evidence/g1-replay.json`.

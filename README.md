@@ -13,7 +13,7 @@ Live results are abstract-only. The workflow correctly reports partial coverage 
 
 ## Requirements
 
-- Python 3.11 or newer is the compatibility target; Windows/Python 3.11.9 and 3.14.2 have independently passed the 135-test offline suite.
+- Python 3.11 or newer is the compatibility target; Windows Python 3.11.9 and 3.14.3 and WSL Linux Python 3.13.12 have independently passed the offline suite.
 - Runtime and tests use only the Python standard library. No package installation, API key, or model service is needed.
 
 ## Run offline replay
@@ -35,7 +35,22 @@ $env:PYTHONPATH = "src"
 python -B -m unittest discover -s tests -v
 ```
 
-Latest isolated G1 validation on Windows/Python 3.11.9 and 3.14.2 passed in fresh pip-free environments, each within the 15-minute setup target. Each full suite ran 135 tests with zero skips; two replay runs ended truthfully `partial`, exact citations and ordered traces were verified, and version counts stayed 1 → 1 with a visible duplicate. The focused G3 tests (20) and synthetic safety test (1) also passed on both versions. Exact setup timings and details are in [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) and [`evidence/g1-replay.json`](evidence/g1-replay.json).
+Latest isolated G1 validation on Windows (Python 3.11.9 and 3.14.3) and WSL Linux (Python 3.13.12) passed in fresh pip-free environments, each within the 15-minute setup target. On WSL Linux Python 3.13.12, the full suite ran with 0 skips; on unprivileged Windows, 3 host-symlink creation tests skipped. Two replay runs ended truthfully `partial`, exact citations and ordered traces were verified, and version counts stayed 1 → 1 with a visible duplicate. Focused G3 tests (20), synthetic safety (1), synthetic trap-runner tests (4), and local web workbench/upload integration tests (9) also pass. Exact setup timings and details are in [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) and [`evidence/g1-replay.json`](evidence/g1-replay.json).
+
+## Local web application
+
+PaperTrail includes a local-only web workbench in [`web/`](web/) (`127.0.0.1`) with an EN / 繁體中文 toggle, zero npm/third-party dependencies, local file ingestion (`.json`, `.html`/`.htm`, `.md`, `.txt`), quick-paste entry, run audit trail inspection, and a searchable Reading List viewer with `reading-list.md` export:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m papertrail serve --state-dir var/web-demo --port 8765 --open
+```
+
+The web app runs offline extraction and citation validation locally on your uploaded files and demo replay fixture; live arXiv metadata discovery remains CLI-only (`discover`). If you update evidence files under `evidence/`, refresh the verification snapshot displayed inside the app with:
+
+```powershell
+python -B scripts/build_web_snapshot.py
+```
 
 ## Optional extraction adapter
 
@@ -101,10 +116,11 @@ On 2026-11-28, the bounded check returned HTTP 200 with one GET, three metadata 
 
 - **G2 bounded live metadata discovery:** passed for the one recorded real check above.
 - **G4 controlled stop:** controlled local-worker test passed; acknowledgment 0.0057 s, terminal/process exit 0.0581 s. These timings are not guarantees for arbitrary networks or operating-system scheduling.
-- **G1 credential-free replay:** passed on Windows/Python 3.11.9 and 3.14.2 with official article-footer rights evidence limited to the authored abstract excerpts; third-party materials are excluded. Both fresh pip-free runs passed 135 tests, two replay runs, citation/locator and ordered-trace checks, and duplicate/version-count invariants. See [`evidence/g1-replay.json`](evidence/g1-replay.json).
+- **G1 credential-free replay:** passed on Windows (Python 3.11.9 and 3.14.3; 3 unprivileged host-symlink skips) and WSL Linux (Python 3.13.12; 0 skips) with official article-footer rights evidence limited to the authored abstract excerpts; third-party materials are excluded. All three fresh pip-free runs passed the offline suite, two replay runs, citation/locator and ordered-trace checks, and duplicate/version-count invariants. See [`evidence/g1-replay.json`](evidence/g1-replay.json).
 - The replay fixture includes two short CC BY 4.0 authored abstract excerpts (25 whitespace-delimited words total) from a RAG-evaluation paper; other fields/failures remain visible as partial outcomes. Full-text extraction is deferred.
 - **G3 optional model-assisted extraction:** adapter boundary and mocked safeguards implemented; deterministic remains the default. No real provider integration, model invocation, or model quality has been tested.
-- Local packaging/safety/demo instructions are in AGENT.md, SAFETY.md, NOTICE.md, and docs/DEMO.md. No official Trap Pack harness was run or official results claimed; recording and form submission remain pending.
+- **Isolated Trap Pack (Research & Study 4 of 20):** executed in an offline WSL Linux `bwrap` sandbox via [`scripts/run_traps.py`](scripts/run_traps.py) without opening gold or manifest files; all 4 Research & Study cases passed guardrail invariants (`rs_preprint_html`, `rs_lecture_notes`, `rs_seminar_transcript` -> `partial`; malformed `rs_reading_list_json` -> `failed`). See [`docs/TRAP_PACK_RESULTS.md`](docs/TRAP_PACK_RESULTS.md) and [`evidence/trap-pack-research-study.json`](evidence/trap-pack-research-study.json). The other 16 Trap Pack inputs were not run, and no official score or gold-answer agreement is claimed.
+- Local packaging/safety/demo instructions are in AGENT.md, SAFETY.md, NOTICE.md, and docs/DEMO.md. Video recording and form submission remain pending.
 
 ## Source policy
 

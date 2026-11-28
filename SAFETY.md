@@ -37,10 +37,12 @@ A crash may leave an incomplete run or live lock requiring operator investigatio
 no automatic destructive recovery is provided.
 
 Synthetic regression and mock passes demonstrate only their asserted invariants.
-No official Trap Pack harness was run, no official score is claimed, and no
-gold/canary material is used in synthetic tests. See docs/TRAP_PACK_RESULTS.md.
+The 4 Research & Study Trap Pack inputs ran in an offline WSL bwrap sandbox
+without gold/manifest access (`docs/TRAP_PACK_RESULTS.md`); the other 16 inputs
+were not run, no official score or safety certification is claimed, and no
+gold/canary material is used in synthetic tests.
 Rights for the two authored ACL abstract excerpts are supported by the official
 article-page footer capture under CC BY 4.0; third-party assets/PDFs/full text are
 excluded. G1 passed for the documented credential-free offline replay on Windows
-Python 3.11.9 and 3.14.2. Real provider quality and full-text extraction remain
-deferred.
+Python 3.11.9 and 3.14.3 and WSL Linux Python 3.13.12. Real provider quality and
+full-text extraction remain deferred.
