@@ -160,6 +160,30 @@ class OpenAITransportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid_openai_model"):
                 configured_openai_model()
 
+    def test_connection_reports_sanitized_ok_and_error_codes_without_key_leak(self):
+        secret = "sk-test-probe-secret-123"
+        ok_conn = _FakeConnection(200, b'{"choices":[{"message":{"content":"ok"}}]}')
+        res_ok = OpenAITransport(secret, "gpt-4o-mini", connection_factory=lambda _t: ok_conn).test_connection()
+        self.assertEqual(res_ok, {"ok": True, "status_code": 200, "code": "ok", "model": "gpt-4o-mini"})
+        self.assertTrue(ok_conn.closed)
+
+        quota_body = json.dumps({
+            "error": {"code": "insufficient_quota", "message": f"secret billing info {secret}"}
+        }).encode("utf-8")
+        res_quota = OpenAITransport(secret, connection_factory=lambda _t: _FakeConnection(429, quota_body)).test_connection()
+        self.assertEqual(res_quota, {"ok": False, "status_code": 429, "code": "insufficient_quota", "model": "gpt-4o-mini"})
+        self.assertNotIn(secret, json.dumps(res_quota))
+        self.assertNotIn("billing info", json.dumps(res_quota))
+
+        bad_key_body = b'{"error":{"code":"invalid_api_key","message":"bad key"}}'
+        res_401 = OpenAITransport(secret, connection_factory=lambda _t: _FakeConnection(401, bad_key_body)).test_connection()
+        self.assertEqual(res_401, {"ok": False, "status_code": 401, "code": "invalid_api_key", "model": "gpt-4o-mini"})
+
+        timeout_conn = _FakeConnection(error=TimeoutError("timed out"))
+        res_timeout = OpenAITransport(secret, connection_factory=lambda _t: timeout_conn).test_connection()
+        self.assertEqual(res_timeout, {"ok": False, "status_code": None, "code": "timeout", "model": "gpt-4o-mini"})
+        self.assertTrue(timeout_conn.closed)
+
 
 if __name__ == "__main__":
     unittest.main()

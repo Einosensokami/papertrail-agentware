@@ -5,9 +5,11 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime, timezone
 import hashlib
+import os
 from pathlib import Path
 import stat
 import threading
+from uuid import uuid4
 
 from papertrail.contracts import (
     AcquisitionMode,
@@ -74,6 +76,7 @@ class InboxWatcher:
 
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
+        self._wake_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._state = "idle"
         self._extraction_mode = ExtractionMode.DETERMINISTIC
@@ -221,11 +224,42 @@ class InboxWatcher:
 
     def _loop(self) -> None:
         while not self._stop_event.is_set():
+            self._wake_event.clear()
             self.run_cycle()
-            if self._stop_event.wait(self._interval_seconds):
+            if self._stop_event.is_set():
                 break
+            self._wake_event.wait(self._interval_seconds)
         with self._lock:
             self._state = "stopped"
+
+    def stage_files(self, validated_files: list[tuple[str, str]]) -> dict:
+        """Atomically stage validated local files into the confined inbox directory."""
+        _check_no_links(self.inbox_dir)
+        self.inbox_dir.mkdir(parents=True, exist_ok=True)
+        staged_names: list[str] = []
+        for name, content in validated_files:
+            target = (self.inbox_dir / name).absolute()
+            _check_no_links(target)
+            resolved = target.resolve()
+            if not resolved.is_relative_to(self.inbox_dir) or resolved.parent != self.inbox_dir:
+                raise ValueError("unsafe_inbox_target")
+            tmp_path = self.inbox_dir / f".stage_{uuid4().hex}.tmp"
+            try:
+                tmp_path.write_bytes(content.encode("utf-8", errors="strict"))
+                os.replace(tmp_path, target)
+            except Exception:
+                try:
+                    if tmp_path.exists():
+                        tmp_path.unlink()
+                except OSError:
+                    pass
+                raise
+            staged_names.append(name)
+        with self._lock:
+            for name in staged_names:
+                self._processed_hashes.pop(name, None)
+        self._wake_event.set()
+        return {"staged_count": len(staged_names), "staged_files": staged_names}
 
     def start(
         self,
@@ -244,8 +278,10 @@ class InboxWatcher:
             if self._thread is not None and self._thread.is_alive():
                 self._extraction_mode = mode
                 self._interval_seconds = float(interval_seconds)
+                self._wake_event.set()
                 return self.status_unlocked()
             self._stop_event.clear()
+            self._wake_event.clear()
             self._extraction_mode = mode
             self._interval_seconds = float(interval_seconds)
             self._state = "watching"
@@ -257,6 +293,7 @@ class InboxWatcher:
     def stop(self) -> dict:
         """Immediately signal watcher stop and cancel any in-flight SQLite run."""
         self._stop_event.set()
+        self._wake_event.set()
         with self._lock:
             cancel = self._active_cancel
             thread = self._thread
@@ -300,3 +337,13 @@ class InboxWatcher:
     def status(self) -> dict:
         with self._lock:
             return self.status_unlocked()
+
+    def clear_history(self) -> None:
+        """Reset cached inbox file digests and recent cycle stats after workspace reset."""
+        with self._lock:
+            self._processed_hashes.clear()
+            self._files_processed = 0
+            self._last_run_id = None
+            self._last_run_state = None
+            self._last_error_code = None
+            self._recent_cycles = []

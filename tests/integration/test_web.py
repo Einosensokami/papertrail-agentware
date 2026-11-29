@@ -394,6 +394,7 @@ class WebDashboardTests(unittest.TestCase):
         lib = json.loads(lib_body)
         self.assertEqual(lib["papers"][0]["extraction_mode"], "model_assisted")
         self.assertEqual(lib["papers"][0]["fields"]["method"]["state"], "supported")
+        self.assertIn("Synthetic natural language method description.", lib["papers"][0]["abstract"])
         self.assertEqual(ModelAssistedExtractor.__name__, "ModelAssistedExtractor")
 
     def test_session_openai_key_settings_ram_only_csrf_and_no_secret_echo(self):
@@ -442,6 +443,135 @@ class WebDashboardTests(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertEqual(json.loads(cbody)["openai_source"], "none")
         self.assertFalse(json.loads(cbody)["openai_configured"])
+
+    def test_openai_connection_test_endpoint_requires_csrf_and_returns_sanitized_status(self):
+        from papertrail.documents.openai_transport import OpenAITransport
+
+        st, _, _ = self._request("/api/settings/openai/test", method="POST")
+        self.assertEqual(st, 403)
+
+        headers = {"Content-Type": "application/json", "X-PaperTrail-Local": "1", "Origin": self.base_url}
+        with patch.dict("os.environ", {}, clear=True):
+            st, _, body = self._request("/api/settings/openai/test", method="POST", headers=headers, data=b"{}")
+            self.assertEqual(st, 400)
+            self.assertEqual(json.loads(body)["code"], "missing_api_key")
+
+        st, _, _ = self._request(
+            "/api/settings/openai",
+            method="POST",
+            headers=headers,
+            data=json.dumps({"api_key": "sk-probe-secret", "model": "gpt-4o-mini"}).encode("utf-8"),
+        )
+        self.assertEqual(st, 200)
+
+        fake_result = {"ok": False, "status_code": 429, "code": "insufficient_quota", "model": "gpt-4o-mini"}
+        with patch.object(OpenAITransport, "test_connection", return_value=fake_result):
+            st, _, tbody = self._request("/api/settings/openai/test", method="POST", headers=headers, data=b"{}")
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(tbody), fake_result)
+        self.assertNotIn("sk-probe-secret", tbody.decode("utf-8"))
+
+    def test_agent_inbox_staging_auto_starts_watcher_and_rejects_unsafe_files(self):
+        headers = {"Content-Type": "application/json", "X-PaperTrail-Local": "1", "Origin": self.base_url}
+        st, _, _ = self._request(
+            "/api/agent/inbox",
+            method="POST",
+            headers={"Content-Type": "application/json"},
+            data=json.dumps({"files": [{"name": "ok.txt", "content": "hi"}]}).encode("utf-8"),
+        )
+        self.assertEqual(st, 403)
+
+        for bad_name, expected_code in (("EXPECTED.md", 400), ("../bad.json", 400)):
+            st, _, bbody = self._request(
+                "/api/agent/inbox",
+                method="POST",
+                headers=headers,
+                data=json.dumps({"files": [{"name": bad_name, "content": "nope"}]}).encode("utf-8"),
+            )
+            self.assertEqual(st, expected_code, bad_name)
+
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        try:
+            conn.putrequest("POST", "/api/agent/inbox")
+            conn.putheader("X-PaperTrail-Local", "1")
+            conn.putheader("Origin", self.base_url)
+            conn.putheader("Content-Length", "2000001")
+            conn.endheaders()
+            resp = conn.getresponse()
+            st_413 = resp.status
+        finally:
+            conn.close()
+        self.assertEqual(st_413, 413)
+
+        payload = {
+            "extraction_mode": "deterministic",
+            "interval_seconds": 2.0,
+            "files": [{
+                "name": "staged_note.txt",
+                "content": "Title: Staged Note\nMethod: We evaluate direct inbox staging.\n",
+            }],
+        }
+        st, _, sbody = self._request(
+            "/api/agent/inbox",
+            method="POST",
+            headers=headers,
+            data=json.dumps(payload).encode("utf-8"),
+        )
+        self.assertEqual(st, 200)
+        staged = json.loads(sbody)
+        self.assertEqual(staged["staged_count"], 1)
+        self.assertEqual(staged["staged_files"], ["staged_note.txt"])
+        self.assertTrue((self.state / "inbox" / "staged_note.txt").is_file())
+
+        deadline = time.monotonic() + 3.0
+        last_status = None
+        while time.monotonic() < deadline:
+            _, _, abody = self._request("/api/agent/status", headers={"X-PaperTrail-Local": "1"})
+            last_status = json.loads(abody)
+            if last_status["files_processed"] >= 1 and last_status["last_run_id"]:
+                break
+            time.sleep(0.05)
+
+        self.assertIsNotNone(last_status)
+        self.assertGreaterEqual(last_status["files_processed"], 1)
+        self.assertIsNotNone(last_status["last_run_id"])
+
+        st, _, stop_body = self._request("/api/agent/stop", method="POST", headers=headers)
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(stop_body)["state"], "stopped")
+
+    def test_workspace_reset_endpoint_requires_csrf_and_clears_state(self):
+        st, _, _ = self._request("/api/workspace/reset", method="POST")
+        self.assertEqual(st, 403)
+
+        headers = {"Content-Type": "application/json", "X-PaperTrail-Local": "1", "Origin": self.base_url}
+        st, _, _ = self._request(
+            "/api/agent/inbox",
+            method="POST",
+            headers=headers,
+            data=json.dumps({
+                "extraction_mode": "deterministic",
+                "interval_seconds": 1.0,
+                "files": [{"name": "reset_me.txt", "content": "Title: Reset Test\nMethod: We reset local state.\n"}],
+            }).encode("utf-8"),
+        )
+        self.assertEqual(st, 200)
+        deadline = time.monotonic() + 3.0
+        while time.monotonic() < deadline:
+            _, _, abody = self._request("/api/agent/status", headers={"X-PaperTrail-Local": "1"})
+            if json.loads(abody)["files_processed"] >= 1:
+                break
+            time.sleep(0.05)
+
+        st, _, rbody = self._request("/api/workspace/reset", method="POST", headers=headers)
+        self.assertEqual(st, 200)
+        res = json.loads(rbody)
+        self.assertTrue(res["reset"])
+        self.assertEqual(res["agent"]["files_processed"], 0)
+        self.assertFalse((self.state / "papertrail.sqlite3").exists())
+        self.assertFalse((self.state / "reading-list.md").exists())
+        self.assertTrue((self.state / "inbox").is_dir())
+        self.assertEqual(list((self.state / "inbox").iterdir()), [])
 
     def test_root_run_py_launcher_defaults_and_forwards_args(self):
         if str(ROOT) not in sys.path:

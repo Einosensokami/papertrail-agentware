@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import threading
 import tomllib
 from urllib.parse import urlsplit
@@ -151,6 +152,16 @@ def _library_entry_dict(row: dict) -> dict:
     document = json.loads(row["document"])
     extraction = json.loads(row["extraction"])
     run_cfg = json.loads(row["run_config"])
+    abstract = candidate.get("abstract")
+    if not isinstance(abstract, str) or not abstract.strip():
+        abstract = None
+        for seg in document.get("segments", []):
+            text = seg.get("text")
+            if isinstance(text, str) and text.strip():
+                abstract = text
+                break
+    if isinstance(abstract, str) and len(abstract) > 4000:
+        abstract = abstract[:4000] + "..."
     fields_out = {}
     for name in FIELDS:
         fe = extraction[name]
@@ -178,6 +189,7 @@ def _library_entry_dict(row: dict) -> dict:
         "authors": candidate.get("authors", []),
         "published_date": candidate.get("published_date"),
         "source_url": candidate.get("source_url"),
+        "abstract": abstract,
         "availability": document["availability"],
         "acquisition_mode": run_cfg.get("acquisition_mode"),
         "extraction_mode": extraction["mode"],
@@ -521,6 +533,20 @@ def create_server(
                     self._send_json(HTTPStatus.OK, _openai_status())
                     return
 
+                if path == "/api/settings/openai/test":
+                    if self._read_bounded_body(MAX_POST_BYTES) is None:
+                        return
+                    transport = _current_transports().get("openai")
+                    if transport is None:
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"ok": False, "status_code": None, "code": "missing_api_key"},
+                        )
+                        return
+                    result = transport.test_connection(timeout_seconds=10.0)
+                    self._send_json(HTTPStatus.OK, result)
+                    return
+
                 if path == "/api/agent/start":
                     raw_body = self._read_bounded_body(MAX_POST_BYTES)
                     if raw_body is None:
@@ -547,11 +573,94 @@ def create_server(
                     self._send_json(HTTPStatus.OK, self._agent_status_payload())
                     return
 
+                if path == "/api/agent/inbox":
+                    raw_body = self._read_bounded_body(MAX_UPLOAD_BYTES)
+                    if raw_body is None:
+                        return
+                    try:
+                        payload = json.loads(raw_body.decode("utf-8", errors="strict"))
+                    except (UnicodeError, ValueError):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
+                        return
+                    if (
+                        not isinstance(payload, dict)
+                        or "files" not in payload
+                        or set(payload) - {"files", "extraction_mode", "interval_seconds"}
+                    ):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_upload"})
+                        return
+                    try:
+                        validated_files = validate_upload_files(payload["files"])
+                    except ReplayError as exc:
+                        status = (
+                            HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+                            if exc.code == "upload_byte_limit"
+                            else HTTPStatus.BAD_REQUEST
+                        )
+                        self._send_json(status, {"error": exc.code})
+                        return
+                    mode_val = payload.get("extraction_mode", "deterministic")
+                    interval = payload.get("interval_seconds", 3.0)
+                    try:
+                        mode_enum = ExtractionMode(mode_val)
+                        if (
+                            isinstance(interval, bool)
+                            or not isinstance(interval, (int, float))
+                            or not (1.0 <= float(interval) <= 300.0)
+                        ):
+                            raise ValueError("invalid_interval")
+                        staged = watcher.stage_files(validated_files)
+                        watcher.start(extraction_mode=mode_enum, interval_seconds=interval)
+                    except (ValueError, TypeError):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_agent_config"})
+                        return
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {**staged, "agent": self._agent_status_payload()},
+                    )
+                    return
+
                 if path == "/api/agent/stop":
                     if self._read_bounded_body(MAX_POST_BYTES) is None:
                         return
                     watcher.stop()
                     self._send_json(HTTPStatus.OK, self._agent_status_payload())
+                    return
+
+                if path == "/api/workspace/reset":
+                    if self._read_bounded_body(MAX_POST_BYTES) is None:
+                        return
+                    if not run_lock.acquire(blocking=False):
+                        self._send_json(HTTPStatus.CONFLICT, {"error": "run_active"})
+                        return
+                    try:
+                        watcher.stop()
+                        _check_no_links(confined_state)
+                        inbox_dir = confined_state / "inbox"
+                        if inbox_dir.is_dir() and not inbox_dir.is_symlink():
+                            for child in list(inbox_dir.iterdir()):
+                                if child.is_symlink() or getattr(child, "is_junction", lambda: False)():
+                                    continue
+                                if child.is_dir():
+                                    shutil.rmtree(child)
+                                else:
+                                    child.unlink()
+                        for fname in (
+                            "papertrail.sqlite3",
+                            "papertrail.sqlite3-wal",
+                            "papertrail.sqlite3-shm",
+                            "reading-list.md",
+                        ):
+                            target = confined_state / fname
+                            if target.is_file() and not target.is_symlink():
+                                target.unlink()
+                        runs_dir = confined_state / "runs"
+                        if runs_dir.is_dir() and not runs_dir.is_symlink():
+                            shutil.rmtree(runs_dir)
+                        watcher.clear_history()
+                        self._send_json(HTTPStatus.OK, {"reset": True, "agent": self._agent_status_payload()})
+                    finally:
+                        run_lock.release()
                     return
 
                 if path == "/api/runs/replay":

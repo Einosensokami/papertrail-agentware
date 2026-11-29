@@ -27,102 +27,134 @@
       ai_key_hint: "Enter your OpenAI API key below (RAM-only for this local session) or run `python run.py` after setting OPENAI_API_KEY.",
       lbl_api_key: "OpenAI API Key (RAM Only):",
       btn_save_key: "Save Key (RAM Only)",
+      btn_test_key: "Test Connection",
+      btn_testing: "Testing...",
       btn_clear_key: "Clear Key",
-      key_status_session: "Session Key Active",
-      key_status_env: "Env Key Active",
-      key_status_none: "No Key (Offline Only)",
-      upload_card_title: "Upload Local Files (.json, .html, .md, .txt)",
-      dropzone_hint: "Drop local files here or click to select (up to 20 files, 2 MB total; .json, .html, .htm, .md, .txt).",
-      btn_select_files: "Select Files",
+      key_status_session: "AI Ready (RAM)",
+      key_status_env: "AI Ready (Env)",
+      key_status_none: "Offline Only (No Key)",
+      step_1: "1. Set OpenAI Key (optional)",
+      step_2: "2. Drop files or paste abstract",
+      step_3: "3. Compare verified quotes in Reading List",
+      upload_card_title: "Upload Local Files → inbox/ (.json, .html, .md, .txt)",
+      dropzone_hint: "Drop or select local files here — they are sent straight into inbox/ for the Autonomous Agent (up to 20 files, 2 MB total; .json, .html, .htm, .md, .txt).",
+      btn_select_files: "Select Files → inbox/",
       btn_clear_files: "Clear Selection",
       btn_process_upload: "Process Uploaded Files",
       btn_run_replay: "Run Built-in Demo Replay",
       btn_running: "Running...",
       btn_stop: "Request Stop",
-      btn_refresh: "Refresh Runs",
+      btn_refresh: "Refresh",
       btn_open_library: "Open Reading List",
-      live_disabled_pill: "Live arXiv: CLI-Only (Disabled in Web App)",
+      btn_reset_workspace: "Clear Local Data",
+      confirm_reset_workspace: "Clear all saved papers, runs, and inbox files in this local workspace?",
+      lbl_abstract: "Original Abstract / Source Text",
       paste_card_title: "Quick Paste Paper / Notes",
-      paste_tip: "Tip: Deterministic mode checks single-line labels ('Research question: We investigate whether ...'); OpenAI AI mode extracts exact verbatim spans from natural prose.",
+      paste_tip: "Tip: Offline Rules mode checks single-line labels ('Research question: We investigate whether ...'); AI Extraction mode pulls exact quotes directly from natural prose.",
       lbl_title: "Title *",
       lbl_doi: "DOI (optional)",
       lbl_authors: "Authors (optional, comma-separated)",
       lbl_year: "Year (optional)",
       lbl_body: "Abstract / Notes *",
       btn_extract_paste: "Extract & Validate",
-      runs_card_title: "Run History & Sanitized Audit Trail",
-      select_run_label: "Inspect Run:",
-      no_runs_local: "No local runs recorded yet. Start the Agent, upload files, paste notes, or run Demo Replay.",
+      runs_card_title: "Latest Processing Summary",
+      select_run_label: "History:",
+      no_runs_local: "No papers processed yet. Drop files above, paste an abstract, or run Demo Replay.",
+      col_item_num: "Item",
+      col_result: "Result",
+      col_explanation: "What Happened",
       col_record: "Record ID",
       col_state: "State",
       col_reason: "Reason Code",
       col_identity: "Identity",
+      stat_saved: "Saved / Updated",
+      stat_review: "Needs Review",
+      stat_dup: "Skipped Duplicates",
+      stat_failed: "Invalid / Failed",
+      tech_details_label: "Advanced: Technical Audit Details (Run ID / Raw Codes / Event Log)",
+      papers_saved_unit: " papers saved",
       library_title: "Local Reading List & Cross-Paper Comparison",
       library_search_ph: "Filter by title, DOI, or source ID...",
       btn_export_md: "Download reading-list.md",
       btn_view_matrix: "Comparison Matrix",
       btn_view_cards: "Detailed Cards",
-      library_empty: "No committed papers in the local SQLite library yet. Upload a paper or drop files into inbox/.",
-      library_offline: "Connect to local `python run.py` to inspect committed papers and validated citations.",
+      library_empty: "No saved papers yet. Drop paper files or paste an abstract in the Workspace tab.",
+      library_offline: "Connect to local `python run.py` to inspect saved papers and verified quotes.",
     },
     zh: {
-      brand_subtitle: "本機 AI 文獻監測與證據工作台 · 127.0.0.1",
+      brand_subtitle: "本機 AI 文獻整理與查證工作台 · 127.0.0.1",
       mode_checking: "正在偵測本機後端...",
       mode_local: "本機已連線 · 127.0.0.1",
       mode_offline: "未連線至本機伺服器 — 請執行 python run.py",
       tab_workspace: "工作台與自主代理",
       tab_library: "閱讀清單與比較表",
-      banner_local: "已連線至本機 PaperTrail 後端 (127.0.0.1)。可啟動自主監測代理、上傳檔案或貼上論文內容執行證據抽取與驗證。",
-      banner_offline: "尚未偵測到本機 Python 後端。請先執行 `python run.py`，才能使用自主代理、檔案上傳與閱讀清單。",
+      banner_local: "已連線本機工作台。把論文檔拖進下方就會自動分析與核對原文；所有金鑰只存記憶體。",
+      banner_offline: "尚未偵測到本機 Python 後端。請先執行 `python run.py`。",
       footer_license: "本機專用 PaperTrail 應用 (127.0.0.1) · MIT 授權 · 零外部依賴。",
-      agent_card_title: "自主監測代理 (Inbox Agent) 與緊急煞車",
-      agent_desc: "定時輪詢本機受限的 `inbox/` 資料夾，自動分析與驗證新放入的論文、去重並記錄衝突；點擊緊急停止可立即中止。",
-      btn_agent_start: "啟動自主代理",
+      agent_card_title: "自主收件匣與 AI 設定",
+      agent_desc: "自動把你投入的論文整理成研究重點，逐字比對原文防止 AI 編造，並自動攔截重複或 DOI 衝突。",
+      btn_agent_start: "啟動自動監控",
       btn_agent_stop: "緊急停止 (Kill Switch)",
-      lbl_interval: "輪詢間隔：",
-      lbl_mode: "抽取模式：",
-      mode_det: "確定性規則 (完全離線)",
-      mode_ai: "OpenAI AI 語意抽取",
-      ai_key_hint: "可直接在下方輸入 OpenAI API Key（僅存於本機程式記憶體，不寫入硬碟或資料庫），或於執行 `python run.py` 前設定環境變數。",
+      lbl_interval: "檢查頻率：",
+      lbl_mode: "整理方式：",
+      mode_det: "離線規則 (免金鑰)",
+      mode_ai: "AI 語意整理",
+      ai_key_hint: "貼上 OpenAI API Key 即可對自然語言摘要自動抓重點；未填時仍可用離線模式與演示範例。",
       lbl_api_key: "OpenAI API Key（僅存記憶體）：",
       btn_save_key: "套用金鑰 (RAM)",
+      btn_test_key: "測試連線",
+      btn_testing: "測試中...",
       btn_clear_key: "清除金鑰",
-      key_status_session: "已啟用工作階段金鑰",
-      key_status_env: "已啟用環境變數金鑰",
-      key_status_none: "未設定金鑰（僅離線模式）",
-      upload_card_title: "匯入本機檔案 (.json, .html, .md, .txt)",
-      dropzone_hint: "拖曳本機檔案至此或點擊選取（最多 20 個檔、總計 2 MB 以內；支援 .json、.html、.htm、.md、.txt）。",
-      btn_select_files: "選取檔案",
+      key_status_session: "AI 已就緒 (記憶體)",
+      key_status_env: "AI 已就緒 (環境變數)",
+      key_status_none: "僅離線模式 (未設定金鑰)",
+      step_1: "① 設定 OpenAI 金鑰（選填）",
+      step_2: "② 拖曳論文檔或貼上摘要",
+      step_3: "③ 到「閱讀清單」看跨論文比較表",
+      upload_card_title: "投入論文檔自動整理 (.json, .html, .md, .txt)",
+      dropzone_hint: "拖曳或選取論文檔後，系統會自動送入 inbox/ 交給代理分析與查證（最多 20 個檔、2 MB 以內）。",
+      btn_select_files: "選取檔案投入 inbox/",
       btn_clear_files: "清除選取",
       btn_process_upload: "執行上傳檔案處理",
-      btn_run_replay: "執行內建示範重播 (Demo Replay)",
-      btn_running: "執行中...",
-      btn_stop: "請求中止",
-      btn_refresh: "重新整理紀錄",
-      btn_open_library: "前往閱讀清單",
-      live_disabled_pill: "即時 arXiv 查詢：僅限 CLI（Web UI 已停用）",
+      btn_run_replay: "跑一次內建示範範例",
+      btn_running: "處理中...",
+      btn_stop: "中止這次執行",
+      btn_refresh: "重新整理",
+      btn_open_library: "查看閱讀清單與比較表",
+      btn_reset_workspace: "清空本機資料",
+      confirm_reset_workspace: "確定要清空本機工作區的所有已收錄論文、執行紀錄與 inbox/ 檔案嗎？",
+      lbl_abstract: "原始摘要 / 來源內文",
       paste_card_title: "快速貼上論文摘要或筆記",
-      paste_tip: "提示：確定性模式檢查固定單行標籤（'Research question: We investigate whether ...'）；切換至 OpenAI AI 模式可直接從自然語言摘要擷取原文引文。",
-      lbl_title: "標題 *",
+      paste_tip: "提示：離線規則需貼單行標籤（'Research question: ...'）；AI 語意整理可直接從整段自然語言擷取原文佐證。",
+      lbl_title: "論文標題 *",
       lbl_doi: "DOI（選填）",
       lbl_authors: "作者（選填，逗號分隔）",
       lbl_year: "年份（選填）",
       lbl_body: "摘要 / 筆記內文 *",
-      btn_extract_paste: "抽取並驗證證據",
-      runs_card_title: "執行紀錄與脫敏稽核軌跡",
-      select_run_label: "檢視執行紀錄：",
-      no_runs_local: "本機狀態目錄尚無執行紀錄，請啟動自主代理、上傳檔案或執行示範重播。",
+      btn_extract_paste: "開始整理並核對原文",
+      runs_card_title: "最近整理結果",
+      select_run_label: "切換歷史紀錄：",
+      no_runs_local: "還沒有處理紀錄。拖曳上方檔案、貼上摘要，或按「跑一次內建示範範例」試試看。",
+      col_item_num: "篇別",
+      col_result: "處理結果",
+      col_explanation: "系統說明",
       col_record: "紀錄編號",
       col_state: "狀態",
       col_reason: "原因代碼",
       col_identity: "身分判定",
+      stat_saved: "已收錄 / 更新",
+      stat_review: "待人工確認",
+      stat_dup: "重複已略過",
+      stat_failed: "格式錯誤 / 失敗",
+      tech_details_label: "進階：技術稽核明細 (Run ID / 原始代碼 / 事件時間軸)",
+      papers_saved_unit: " 篇已收錄",
       library_title: "本機閱讀清單與跨論文比較表",
       library_search_ph: "依標題、DOI 或 source ID 篩選...",
       btn_export_md: "下載 reading-list.md",
       btn_view_matrix: "跨論文比較表",
       btn_view_cards: "詳細卡片檢視",
-      library_empty: "本機 SQLite 資料庫尚無已提交文獻，請上傳論文或將檔案放入 inbox/。",
-      library_offline: "請先連線本機 `python run.py`，即可檢視已提交的文獻與跨論文比較表。",
+      library_empty: "目前還沒有收錄任何論文。請先在工作台拖入論文檔或貼上摘要。",
+      library_offline: "請先執行本機 `python run.py`，即可檢視已收錄的文獻與跨論文比較表。",
     },
   };
 
@@ -151,6 +183,7 @@
     actionMessage: null,
     actionError: null,
     busy: false,
+    testingKey: false,
   };
 
   function t(key) {
@@ -199,6 +232,135 @@
   function shortQuote(val, maxLen) {
     const s = String(val || "");
     return s.length <= maxLen ? s : s.slice(0, maxLen) + "...";
+  }
+
+  function agentStateLabel(agentState, filesProcessed) {
+    const zh = state.lang === "zh";
+    const s = String(agentState || "idle").toLowerCase();
+    const count = Number(filesProcessed || 0);
+    if (s === "watching") {
+      return zh ? ("自動監控中 · 已自動整理 " + count + " 個檔") : ("Auto-watching · " + count + " files processed");
+    }
+    if (s === "processing") {
+      return zh ? "正在分析論文中..." : "Analyzing papers...";
+    }
+    if (s === "stopped") {
+      return zh ? "已停止 · 隨時可重新啟動" : "Stopped · Click Start to resume";
+    }
+    return zh ? "待機中 · 拖曳檔案即可開始" : "Ready · Drop files to start";
+  }
+
+  function outcomeStateLabel(val) {
+    const zh = state.lang === "zh";
+    const s = String(val || "").toLowerCase();
+    const map = {
+      added: zh ? "已新增收錄" : "Saved",
+      updated: zh ? "已更新版本" : "Updated",
+      partial: zh ? "已部分收錄" : "Saved (Partial)",
+      duplicate: zh ? "重複略過" : "Duplicate Skipped",
+      needs_review: zh ? "待人工確認" : "Needs Review",
+      failed: zh ? "失敗 / 拒絕" : "Failed",
+    };
+    return map[s] || s;
+  }
+
+  function outcomeExplanation(outcome) {
+    const zh = state.lang === "zh";
+    const code = String(outcome.identity_reason_code || outcome.reason_code || "");
+    const reason = String(outcome.reason_code || "");
+    if (code === "title_doi_conflict") {
+      return zh
+        ? "標題與既有論文相同，但 DOI 互相衝突，已攔截避免覆蓋"
+        : "Same title as a saved paper but conflicting DOI — held for review";
+    }
+    if (code === "identity_conflict" || code === "version_content_conflict") {
+      return zh
+        ? "識別碼或版本內容衝突，已攔截待人工確認"
+        : "Conflicting paper identity or version content — held for review";
+    }
+    if (["title_suggestion", "invalid_doi", "older_version", "unknown_version"].includes(code)) {
+      return zh
+        ? "疑似重複或 DOI／版本格式異常，請人工確認"
+        : "Possible duplicate or unusual DOI/version — needs manual check";
+    }
+    if (["known_version", "doi_match", "title_corroborated", "duplicate"].includes(code) || reason === "duplicate") {
+      return zh
+        ? "與已收錄論文相同，自動略過不重複寫入"
+        : "Already in your reading list — skipped automatically";
+    }
+    if (reason === "validated") {
+      return zh
+        ? "全部欄位已通過原文逐字核對並收錄"
+        : "All fields verified verbatim against source text and saved";
+    }
+    if (reason === "partial_coverage") {
+      return zh
+        ? "已收錄（通過原文核對；僅摘要或部分欄位原文未提及）"
+        : "Saved with verified quotes (abstract-only or some fields not stated)";
+    }
+    if (reason === "invalid_evidence") {
+      return zh
+        ? "AI 回傳引文未通過原文核對，已安全退回待確認"
+        : "Model quote failed verbatim check — held for review";
+    }
+    if (reason === "document_unavailable") {
+      return zh ? "檔案中無可讀取的論文內文" : "No readable paper text found in file";
+    }
+    if (reason === "record_rejected") {
+      return zh ? "檔案格式或欄位不符合規範，已略過" : "File or record format was invalid and safely skipped";
+    }
+    return code || reason || "-";
+  }
+
+  function fieldLabel(fname) {
+    const zh = state.lang === "zh";
+    const map = {
+      research_question: zh ? "研究問題" : "Research Question",
+      method: zh ? "研究方法" : "Method",
+      data: zh ? "資料與實驗" : "Data & Setup",
+      results: zh ? "主要結果" : "Key Results",
+      limitations: zh ? "研究限制" : "Limitations",
+    };
+    return map[fname] || fname;
+  }
+
+  function modeLabel(mode) {
+    const zh = state.lang === "zh";
+    if (mode === "model_assisted") return zh ? "AI 語意整理" : "AI Extraction";
+    if (mode === "deterministic") return zh ? "離線規則" : "Offline Rules";
+    return String(mode || "");
+  }
+
+  function availabilityLabel(avail) {
+    const zh = state.lang === "zh";
+    if (avail === "abstract_only") return zh ? "僅摘要" : "Abstract only";
+    if (avail === "fulltext") return zh ? "全文" : "Full text";
+    if (avail === "unavailable") return zh ? "無內文" : "No text";
+    return String(avail || "");
+  }
+
+  function fallbackLabel(reason) {
+    const zh = state.lang === "zh";
+    const map = {
+      adapter_error: zh ? "AI 呼叫失敗，改用離線規則" : "AI call failed — fell back to offline rules",
+      adapter_timeout: zh ? "AI 回應逾時，改用離線規則" : "AI timed out — fell back to offline rules",
+      adapter_unavailable: zh ? "未設定 AI 金鑰，改用離線規則" : "No AI key — used offline rules",
+      adapter_invalid_proposal: zh ? "AI 回應未通過驗證，改用離線規則" : "AI output failed check — fell back to offline rules",
+    };
+    return map[reason] || String(reason || "");
+  }
+
+  function formatShortTime(isoStr) {
+    if (!isoStr) return "";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 16);
+    const pad = (n) => String(n).padStart(2, "0");
+    return pad(d.getMonth() + 1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  function runTotalCount(counts) {
+    if (!counts) return 0;
+    return Object.values(counts).reduce((acc, v) => acc + Number(v || 0), 0);
   }
 
   function isSafeHttpsUrl(url) {
@@ -375,6 +537,34 @@
     }
   }
 
+  async function testOpenAIConnection() {
+    if (!state.localMode || state.busy || state.testingKey || !state.openaiConfigured) return;
+    state.testingKey = true;
+    state.actionError = null;
+    state.actionMessage = null;
+    renderWorkspace();
+    updateBanner();
+    try {
+      const resp = await fetch("./api/settings/openai/test", {
+        method: "POST",
+        headers: { "X-PaperTrail-Local": "1" },
+      });
+      const data = await resp.json();
+      if (resp.ok && data.ok) {
+        state.actionMessage = "OpenAI connection OK (HTTP " + data.status_code + " · " + (data.model || state.openaiModel) + ")";
+      } else if (data.status_code) {
+        state.actionError = "OpenAI connection failed: HTTP " + data.status_code + " (" + (data.code || "error") + ")";
+      } else {
+        state.actionError = "OpenAI connection failed: " + (data.code || resp.status);
+      }
+    } catch (_) {
+      state.actionError = "Network or server error while testing OpenAI connection.";
+    } finally {
+      state.testingKey = false;
+      renderAll();
+    }
+  }
+
   async function startAgent() {
     if (!state.localMode || state.busy) return;
     state.busy = true;
@@ -418,17 +608,59 @@
 
   async function readBrowserFiles(fileList) {
     const incoming = Array.from(fileList || []);
+    if (incoming.length === 0) return;
+    if (incoming.length > MAX_UPLOAD_FILES) {
+      state.actionError = "Error: upload_file_limit (> " + MAX_UPLOAD_FILES + " files)";
+      updateBanner();
+      return;
+    }
     const loaded = [];
     for (const file of incoming) {
-      if (state.selectedFiles.length + loaded.length >= MAX_UPLOAD_FILES) break;
       const text = await file.text();
-      loaded.push({ name: file.name, content: text, byteLength: new TextEncoder().encode(text).length });
+      loaded.push({ name: file.name, content: text });
     }
-    state.selectedFiles = state.selectedFiles.concat(loaded);
+    await stageFilesToInbox(loaded);
+  }
+
+  async function stageFilesToInbox(filesPayload) {
+    if (!state.localMode || state.busy || filesPayload.length === 0) return;
+    const bodyStr = JSON.stringify({
+      files: filesPayload,
+      extraction_mode: state.extractionMode,
+      interval_seconds: state.agentInterval,
+    });
+    if (new TextEncoder().encode(bodyStr).length > MAX_UPLOAD_BYTES) {
+      state.actionError = "Error: upload_byte_limit (> 2,000,000 bytes)";
+      updateBanner();
+      return;
+    }
+    state.busy = true;
     state.actionError = null;
     state.actionMessage = null;
     renderWorkspace();
     updateBanner();
+    try {
+      const resp = await fetch("./api/agent/inbox", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-PaperTrail-Local": "1" },
+        body: bodyStr,
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        state.actionError = "Inbox stage rejected: " + (data.error || resp.status);
+      } else {
+        state.selectedFiles = [];
+        state.agentStatus = data.agent || state.agentStatus;
+        syncAgentPolling();
+        state.actionMessage = "Staged " + data.staged_count + " file(s) into inbox/ — Autonomous Agent is processing (" + state.extractionMode + ")...";
+        setTimeout(refreshAgentStatus, 800);
+      }
+    } catch (_) {
+      state.actionError = "Network or server error while staging files into inbox/.";
+    } finally {
+      state.busy = false;
+      renderAll();
+    }
   }
 
   async function submitUploadPayload(filesPayload) {
@@ -465,11 +697,6 @@
       state.busy = false;
       renderAll();
     }
-  }
-
-  async function handleProcessUploadedFiles() {
-    if (state.selectedFiles.length === 0) return;
-    await submitUploadPayload(state.selectedFiles.map((f) => ({ name: f.name, content: f.content })));
   }
 
   async function handlePasteSubmit(ev) {
@@ -528,6 +755,40 @@
         headers: { "X-PaperTrail-Local": "1" },
       });
       await refreshLocalRuns(true);
+    } finally {
+      state.busy = false;
+      renderAll();
+    }
+  }
+
+  async function resetLocalWorkspace() {
+    if (!state.localMode || state.busy) return;
+    if (!window.confirm(t("confirm_reset_workspace"))) return;
+    state.busy = true;
+    state.actionError = null;
+    state.actionMessage = null;
+    renderWorkspace();
+    updateBanner();
+    try {
+      const resp = await fetch("./api/workspace/reset", {
+        method: "POST",
+        headers: { "X-PaperTrail-Local": "1" },
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        state.actionError = "Reset rejected: " + (data.error || resp.status);
+      } else {
+        state.localRuns = [];
+        state.selectedRunId = null;
+        state.selectedRunDetail = null;
+        state.libraryPapers = [];
+        state.localVersionsTotal = 0;
+        if (data.agent) state.agentStatus = data.agent;
+        syncAgentPolling();
+        state.actionMessage = state.lang === "zh" ? "已清空本機工作區資料與 inbox/。" : "Local workspace data and inbox/ cleared.";
+      }
+    } catch (_) {
+      state.actionError = "Network or server error while resetting local workspace.";
     } finally {
       state.busy = false;
       renderAll();
@@ -643,13 +904,20 @@
     const saveKeyBtn = el("button", {
       type: "submit",
       className: "btn btn-primary",
-      disabled: !state.localMode || state.busy,
+      disabled: !state.localMode || state.busy || state.testingKey,
       textContent: t("btn_save_key"),
     });
+    const testKeyBtn = el("button", {
+      type: "button",
+      className: "btn",
+      disabled: !state.localMode || state.busy || state.testingKey || !state.openaiConfigured,
+      textContent: state.testingKey ? t("btn_testing") : t("btn_test_key"),
+    });
+    testKeyBtn.addEventListener("click", testOpenAIConnection);
     const clearKeyBtn = el("button", {
       type: "button",
       className: "btn",
-      disabled: !state.localMode || state.busy || state.openaiSource !== "session",
+      disabled: !state.localMode || state.busy || state.testingKey || state.openaiSource !== "session",
       textContent: t("btn_clear_key"),
     });
     clearKeyBtn.addEventListener("click", clearSessionOpenAI);
@@ -659,6 +927,7 @@
       keyInput,
       modelSel,
       saveKeyBtn,
+      testKeyBtn,
       clearKeyBtn,
       el("span", { className: state.openaiConfigured ? "pill pill-ok" : "pill pill-neutral", textContent: keyStatusText }),
     ]);
@@ -667,12 +936,14 @@
     panel.appendChild(el("div", { className: "agent-banner" }, [
       el("div", { className: "card-head" }, [
         el("h2", { className: "card-title", textContent: t("agent_card_title") }),
-        el("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" }, [
-          el("span", { className: statePillClass(ag.state), textContent: ag.state.toUpperCase() }),
-          el("span", { className: "mono muted", textContent: "inbox: " + ag.inbox_dir + " · cycles: " + ag.cycles + " · files: " + ag.files_processed }),
-        ]),
+        el("span", { className: statePillClass(ag.state), textContent: agentStateLabel(ag.state, ag.files_processed) }),
       ]),
       el("p", { className: "muted", style: "margin-top:0", textContent: t("agent_desc") }),
+      el("div", { className: "step-bar" }, [
+        el("span", { className: "step-pill", textContent: t("step_1") }),
+        el("span", { className: "step-pill", textContent: t("step_2") }),
+        el("span", { className: "step-pill", textContent: t("step_3") }),
+      ]),
       keyBar,
       el("div", { className: "mode-selector" }, [
         el("span", { className: "kv-key", textContent: t("lbl_mode") }),
@@ -685,7 +956,6 @@
         stopAgentBtn,
         el("label", { className: "kv-key", textContent: t("lbl_interval") }),
         intervalSel,
-        el("span", { className: "pill pill-neutral", textContent: t("live_disabled_pill") }),
       ]),
     ]));
 
@@ -695,15 +965,19 @@
       multiple: "multiple",
       accept: ".json,.html,.htm,.md,.txt",
     });
-    fileInput.addEventListener("change", (ev) => readBrowserFiles(ev.target.files));
+    fileInput.addEventListener("change", (ev) => {
+      const files = ev.target.files;
+      readBrowserFiles(files);
+      ev.target.value = "";
+    });
 
     const dropzone = el("div", { className: "dropzone", tabindex: "0", role: "button" }, [
       el("p", { style: "margin:0 0 8px;font-weight:600", textContent: t("dropzone_hint") }),
       el("button", {
         type: "button",
-        className: "btn",
+        className: "btn btn-primary",
         disabled: !state.localMode || state.busy,
-        textContent: t("btn_select_files"),
+        textContent: state.busy ? t("btn_running") : t("btn_select_files"),
       }),
     ]);
     dropzone.addEventListener("click", () => { if (state.localMode && !state.busy) fileInput.click(); });
@@ -726,43 +1000,6 @@
       }
     });
 
-    const chipList = el("div", { className: "chip-list" }, state.selectedFiles.map((f) =>
-      el("span", { className: "file-chip" }, [
-        f.name + " (" + f.byteLength + " B)",
-        el("button", {
-          type: "button",
-          className: "btn",
-          style: "padding:1px 6px;font-size:11px",
-          textContent: "x",
-        }),
-      ])
-    ));
-    chipList.querySelectorAll("button").forEach((btn, idx) => {
-      btn.addEventListener("click", () => {
-        state.selectedFiles.splice(idx, 1);
-        renderWorkspace();
-      });
-    });
-
-    const uploadBtn = el("button", {
-      type: "button",
-      className: "btn btn-primary",
-      disabled: !state.localMode || state.busy || state.selectedFiles.length === 0,
-      textContent: state.busy ? t("btn_running") : t("btn_process_upload"),
-    });
-    uploadBtn.addEventListener("click", handleProcessUploadedFiles);
-
-    const clearBtn = el("button", {
-      type: "button",
-      className: "btn",
-      disabled: state.selectedFiles.length === 0 || state.busy,
-      textContent: t("btn_clear_files"),
-    });
-    clearBtn.addEventListener("click", () => {
-      state.selectedFiles = [];
-      renderWorkspace();
-    });
-
     const replayBtn = el("button", {
       type: "button",
       className: "btn",
@@ -777,8 +1014,7 @@
       ]),
       fileInput,
       dropzone,
-      state.selectedFiles.length > 0 ? chipList : null,
-      el("div", { className: "controls-bar" }, [uploadBtn, clearBtn, replayBtn]),
+      el("div", { className: "controls-bar" }, [replayBtn]),
     ]);
 
     const titleIn = el("input", { className: "text-input", value: state.pasteForm.title, placeholder: "Paper title" });
@@ -858,13 +1094,25 @@
     });
     openLibBtn.addEventListener("click", () => switchTab("library"));
 
-    const runControls = [refreshBtn, stopBtn, openLibBtn];
+    const resetBtn = el("button", {
+      type: "button",
+      className: "btn btn-danger",
+      disabled: !state.localMode || state.busy,
+      textContent: t("btn_reset_workspace"),
+    });
+    resetBtn.addEventListener("click", resetLocalWorkspace);
+
+    const runControls = [openLibBtn, refreshBtn, resetBtn];
+    if (isRunActive) runControls.push(stopBtn);
     if (state.localRuns.length > 0) {
       const sel = el("select", { className: "run-select" });
       for (const item of state.localRuns) {
+        const tsLabel = formatShortTime(item.started_at);
+        const total = runTotalCount(item.counts);
+        const unitLabel = state.lang === "zh" ? (" · " + total + " 筆") : (" · " + total + " items");
         const opt = el("option", {
           value: item.run_id,
-          textContent: item.run_id.slice(0, 12) + "... (" + item.state + " · " + item.extraction_mode + ")",
+          textContent: (tsLabel ? tsLabel + " · " : "") + modeLabel(item.extraction_mode) + unitLabel,
         });
         if (item.run_id === state.selectedRunId) opt.selected = true;
         sel.appendChild(opt);
@@ -876,7 +1124,7 @@
     const runsCardChildren = [
       el("div", { className: "card-head" }, [
         el("h2", { className: "card-title", textContent: t("runs_card_title") }),
-        el("span", { className: "mono muted", textContent: "versions: " + state.localVersionsTotal }),
+        el("span", { className: "pill pill-accent", textContent: state.localVersionsTotal + t("papers_saved_unit") }),
       ]),
       el("div", { className: "controls-bar" }, runControls),
     ];
@@ -885,50 +1133,97 @@
       runsCardChildren.push(el("p", { className: "muted", textContent: t("no_runs_local") }));
     } else {
       const s = activeDetail.summary;
-      runsCardChildren.push(el("div", { className: "kv-list", style: "margin-bottom:16px" }, [
-        el("div", { className: "kv-key", textContent: "Run ID" }),
-        el("div", { className: "mono", textContent: s.run_id }),
-        el("div", { className: "kv-key", textContent: "State / Modes" }),
-        el("div", null, [
-          el("span", { className: statePillClass(s.state), textContent: s.state }),
-          " ",
-          el("span", { className: "mono", textContent: s.acquisition_mode + " / " + s.extraction_mode }),
+      const c = s.counts || {};
+      const savedCnt = Number(c.added || 0) + Number(c.updated || 0) + Number(c.partial || 0);
+      const reviewCnt = Number(c.needs_review || 0);
+      const dupCnt = Number(c.duplicate || 0);
+      const failCnt = Number(c.failed || 0);
+
+      runsCardChildren.push(el("div", { className: "summary-strip" }, [
+        el("div", { className: "summary-stat" + (savedCnt > 0 ? " stat-ok" : "") }, [
+          el("div", { className: "summary-stat-val", textContent: String(savedCnt) }),
+          el("div", { className: "summary-stat-lbl", textContent: t("stat_saved") }),
         ]),
-        el("div", { className: "kv-key", textContent: "Outcome Counts" }),
-        el("div", { className: "mono", textContent: JSON.stringify(s.counts) }),
+        el("div", { className: "summary-stat" + (reviewCnt > 0 ? " stat-warn" : "") }, [
+          el("div", { className: "summary-stat-val", textContent: String(reviewCnt) }),
+          el("div", { className: "summary-stat-lbl", textContent: t("stat_review") }),
+        ]),
+        el("div", { className: "summary-stat" }, [
+          el("div", { className: "summary-stat-val", textContent: String(dupCnt) }),
+          el("div", { className: "summary-stat-lbl", textContent: t("stat_dup") }),
+        ]),
+        el("div", { className: "summary-stat" + (failCnt > 0 ? " stat-err" : "") }, [
+          el("div", { className: "summary-stat-val", textContent: String(failCnt) }),
+          el("div", { className: "summary-stat-lbl", textContent: t("stat_failed") }),
+        ]),
       ]));
 
-      runsCardChildren.push(el("div", { className: "table-wrap", style: "margin-bottom:16px" }, [
+      runsCardChildren.push(el("div", { className: "table-wrap", style: "margin-bottom:14px" }, [
         el("table", null, [
           el("thead", null, [
             el("tr", null, [
-              el("th", { textContent: t("col_record") }),
-              el("th", { textContent: t("col_state") }),
-              el("th", { textContent: t("col_reason") }),
-              el("th", { textContent: t("col_identity") }),
+              el("th", { textContent: t("col_item_num") }),
+              el("th", { textContent: t("col_result") }),
+              el("th", { textContent: t("col_explanation") }),
             ]),
           ]),
-          el("tbody", null, (activeDetail.outcomes || []).map((o) =>
+          el("tbody", null, (activeDetail.outcomes || []).map((o, idx) =>
             el("tr", null, [
-              el("td", { className: "mono", textContent: o.record_id }),
-              el("td", null, [el("span", { className: statePillClass(o.state), textContent: o.state })]),
-              el("td", { className: "mono", textContent: o.reason_code }),
-              el("td", { className: "mono", textContent: o.identity_state ? (o.identity_state + " (" + o.identity_reason_code + ")") : "-" }),
+              el("td", { className: "mono", textContent: "#" + (idx + 1) }),
+              el("td", null, [el("span", { className: statePillClass(o.state), textContent: outcomeStateLabel(o.state) })]),
+              el("td", { textContent: outcomeExplanation(o) }),
             ])
           )),
         ]),
       ]));
 
-      runsCardChildren.push(el("ul", { className: "timeline" }, (activeDetail.events || []).map((ev) =>
-        el("li", { className: "timeline-item" }, [
+      runsCardChildren.push(el("details", { className: "tech-details" }, [
+        el("summary", { textContent: t("tech_details_label") }),
+        el("div", { className: "kv-list", style: "margin:12px 0" }, [
+          el("div", { className: "kv-key", textContent: "Inbox Agent" }),
+          el("div", { className: "mono", textContent: "state=" + ag.state + " · inbox=" + ag.inbox_dir + " · cycles=" + ag.cycles + " · files=" + ag.files_processed }),
+          el("div", { className: "kv-key", textContent: "Run ID" }),
+          el("div", { className: "mono", textContent: s.run_id }),
+          el("div", { className: "kv-key", textContent: "State / Modes" }),
           el("div", null, [
-            el("span", { className: "pill pill-accent", textContent: "#" + ev.sequence }),
+            el("span", { className: statePillClass(s.state), textContent: s.state }),
             " ",
-            el("span", { className: "mono", textContent: ev.code }),
+            el("span", { className: "mono", textContent: s.acquisition_mode + " / " + s.extraction_mode }),
           ]),
-          el("div", { className: "mono muted", textContent: JSON.stringify(ev.metrics) + (ev.timestamp ? " · " + ev.timestamp : "") }),
-        ])
-      )));
+          el("div", { className: "kv-key", textContent: "Outcome Counts" }),
+          el("div", { className: "mono", textContent: JSON.stringify(s.counts) }),
+        ]),
+        el("div", { className: "table-wrap", style: "margin-bottom:12px" }, [
+          el("table", null, [
+            el("thead", null, [
+              el("tr", null, [
+                el("th", { textContent: t("col_record") }),
+                el("th", { textContent: t("col_state") }),
+                el("th", { textContent: t("col_reason") }),
+                el("th", { textContent: t("col_identity") }),
+              ]),
+            ]),
+            el("tbody", null, (activeDetail.outcomes || []).map((o) =>
+              el("tr", null, [
+                el("td", { className: "mono", textContent: o.record_id }),
+                el("td", null, [el("span", { className: statePillClass(o.state), textContent: o.state })]),
+                el("td", { className: "mono", textContent: o.reason_code }),
+                el("td", { className: "mono", textContent: o.identity_state ? (o.identity_state + " (" + o.identity_reason_code + ")") : "-" }),
+              ])
+            )),
+          ]),
+        ]),
+        el("ul", { className: "timeline" }, (activeDetail.events || []).map((ev) =>
+          el("li", { className: "timeline-item" }, [
+            el("div", null, [
+              el("span", { className: "pill pill-accent", textContent: "#" + ev.sequence }),
+              " ",
+              el("span", { className: "mono", textContent: ev.code }),
+            ]),
+            el("div", { className: "mono muted", textContent: JSON.stringify(ev.metrics) + (ev.timestamp ? " · " + ev.timestamp : "") }),
+          ])
+        )),
+      ]));
     }
 
     panel.appendChild(el("div", { className: "card" }, runsCardChildren));
@@ -1031,14 +1326,15 @@
     }
 
     if (state.libraryView === "matrix") {
+      const zh = state.lang === "zh";
       const matrixRows = papers.map((p) => {
         const cells = [
           el("td", { className: "matrix-cell" }, [
             el("strong", { textContent: shortQuote(p.title, 70) }),
             el("div", { className: "mono muted", style: "margin-top:4px", textContent: p.source_id + (p.doi ? " · " + p.doi : "") }),
             el("div", { style: "margin-top:4px;display:flex;gap:4px;flex-wrap:wrap" }, [
-              el("span", { className: "pill pill-accent", textContent: p.extraction_mode }),
-              p.fallback_reason ? el("span", { className: "pill pill-warn", textContent: p.fallback_reason }) : null,
+              el("span", { className: "pill pill-accent", title: p.extraction_mode, textContent: modeLabel(p.extraction_mode) }),
+              p.fallback_reason ? el("span", { className: "pill pill-warn", title: p.fallback_reason, textContent: fallbackLabel(p.fallback_reason) }) : null,
             ]),
           ]),
         ];
@@ -1048,12 +1344,16 @@
           if (fe.state === "supported" && spans.length > 0) {
             const sp = spans[0];
             cells.push(el("td", { className: "matrix-cell" }, [
-              el("span", { className: "pill pill-ok", textContent: sp.locator + " [" + sp.start + ":" + sp.end + "]" }),
+              el("span", {
+                className: "pill pill-ok",
+                title: sp.locator + " [" + sp.start + ":" + sp.end + "]",
+                textContent: zh ? "原文佐證" : "Verified",
+              }),
               el("p", { className: "matrix-quote", title: sp.quote, textContent: shortQuote(sp.quote, 130) }),
             ]));
           } else {
             cells.push(el("td", { className: "matrix-cell" }, [
-              el("span", { className: statePillClass(fe.state), textContent: fe.state }),
+              el("span", { className: "cell-empty", textContent: zh ? "— 原文未提及" : "— Not stated in text" }),
             ]));
           }
         }
@@ -1065,12 +1365,8 @@
           el("table", null, [
             el("thead", null, [
               el("tr", null, [
-                el("th", { textContent: "Paper" }),
-                el("th", { textContent: "Research Question" }),
-                el("th", { textContent: "Method" }),
-                el("th", { textContent: "Data" }),
-                el("th", { textContent: "Results" }),
-                el("th", { textContent: "Limitations" }),
+                el("th", { textContent: zh ? "論文" : "Paper" }),
+                ...FIELDS.map((fname) => el("th", { textContent: fieldLabel(fname) })),
               ]),
             ]),
             el("tbody", null, matrixRows),
@@ -1080,21 +1376,22 @@
       return;
     }
 
+    const zhCards = state.lang === "zh";
     for (const p of papers) {
       const metaParts = [
         p.source_id + " (" + p.source_version + ")",
         p.doi ? "DOI: " + p.doi : null,
-        p.published_date ? "Date: " + p.published_date : null,
-        p.authors && p.authors.length ? "Authors: " + p.authors.join(", ") : null,
+        p.published_date ? (zhCards ? "日期: " : "Date: ") + p.published_date : null,
+        p.authors && p.authors.length ? (zhCards ? "作者: " : "Authors: ") + p.authors.join(", ") : null,
       ].filter(Boolean);
 
       const cardChildren = [
         el("div", { className: "card-head" }, [
           el("h3", { className: "card-title", textContent: p.title }),
           el("div", { style: "display:flex;gap:6px;flex-wrap:wrap" }, [
-            el("span", { className: "pill pill-warn", textContent: p.availability }),
-            el("span", { className: "pill pill-accent", textContent: p.extraction_mode + " / " + p.extraction_version }),
-            p.fallback_reason ? el("span", { className: "pill pill-warn", textContent: p.fallback_reason }) : null,
+            el("span", { className: "pill pill-warn", title: p.availability, textContent: availabilityLabel(p.availability) }),
+            el("span", { className: "pill pill-accent", title: p.extraction_mode + " / " + p.extraction_version, textContent: modeLabel(p.extraction_mode) }),
+            p.fallback_reason ? el("span", { className: "pill pill-warn", title: p.fallback_reason, textContent: fallbackLabel(p.fallback_reason) }) : null,
           ]),
         ]),
         el("p", { className: "mono muted", textContent: metaParts.join(" · ") }),
@@ -1106,13 +1403,25 @@
         ]));
       }
 
+      if (p.abstract) {
+        cardChildren.push(el("div", { className: "paper-field" }, [
+          el("strong", { textContent: t("lbl_abstract") }),
+          el("div", { className: "abstract-box", textContent: p.abstract }),
+        ]));
+      }
+
       for (const fname of FIELDS) {
         const fe = p.fields[fname];
+        const isSup = fe.state === "supported";
+        const pillTitle = fe.reason ? (fe.state + " (" + fe.reason + ")") : fe.state;
         const block = el("div", { className: "paper-field" }, [
           el("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap" }, [
-            el("strong", { className: "mono", textContent: fname }),
-            el("span", { className: statePillClass(fe.state), textContent: fe.state }),
-            fe.reason ? el("span", { className: "mono muted", textContent: fe.reason }) : null,
+            el("strong", { textContent: fieldLabel(fname) }),
+            el("span", {
+              className: isSup ? "pill pill-ok" : "pill pill-neutral",
+              title: pillTitle,
+              textContent: isSup ? (zhCards ? "已附原文佐證" : "Verified quote") : (zhCards ? "原文未提及" : "Not stated"),
+            }),
           ]),
         ]);
         for (const sp of fe.spans || []) {

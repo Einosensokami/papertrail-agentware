@@ -22,6 +22,18 @@ OPENAI_HOST = "api.openai.com"
 OPENAI_PATH = "/v1/chat/completions"
 MAX_RESPONSE_BYTES = 262_144
 SAFE_MODEL_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}\Z", re.ASCII)
+_SAFE_ERROR_CODES = frozenset({
+    "invalid_api_key",
+    "insufficient_quota",
+    "rate_limit_exceeded",
+    "model_not_found",
+    "billing_hard_limit_reached",
+    "account_deactivated",
+    "invalid_request_error",
+    "authentication_error",
+    "permission_error",
+    "server_error",
+})
 
 _SYSTEM_PROMPT = (
     "You are an evidence extraction assistant. The user message contains JSON with "
@@ -193,6 +205,66 @@ class OpenAITransport:
         if len(proposal.encode("utf-8")) > MAX_PROPOSAL_BYTES:
             raise RuntimeError("openai_proposal_limit")
         return proposal
+
+    def test_connection(self, timeout_seconds: float = 10.0) -> dict[str, object]:
+        """Run a minimal sanitized probe request against OpenAI without exposing secrets."""
+        body = json.dumps(
+            {
+                "model": self.model,
+                "temperature": 0,
+                "max_tokens": 1,
+                "messages": [{"role": "user", "content": "ping"}],
+            },
+            ensure_ascii=True,
+        ).encode("utf-8")
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-Type": "application/json",
+            "Connection": "close",
+        }
+        conn = None
+        try:
+            conn = self._connection_factory(timeout_seconds)
+            conn.request("POST", OPENAI_PATH, body=body, headers=headers)
+            resp = conn.getresponse()
+            raw_resp = resp.read(MAX_RESPONSE_BYTES + 1)
+            status_code = int(resp.status)
+        except TimeoutError:
+            return {"ok": False, "status_code": None, "code": "timeout", "model": self.model}
+        except ssl.SSLError:
+            return {"ok": False, "status_code": None, "code": "tls_error", "model": self.model}
+        except Exception:
+            return {"ok": False, "status_code": None, "code": "network_error", "model": self.model}
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+        if status_code == 200:
+            return {"ok": True, "status_code": 200, "code": "ok", "model": self.model}
+
+        safe_code = None
+        if len(raw_resp) <= MAX_RESPONSE_BYTES:
+            try:
+                parsed = json.loads(raw_resp.decode("utf-8", errors="strict"))
+                if isinstance(parsed, dict) and isinstance(parsed.get("error"), dict):
+                    err = parsed["error"]
+                    for candidate in (err.get("code"), err.get("type")):
+                        if isinstance(candidate, str) and candidate in _SAFE_ERROR_CODES:
+                            safe_code = candidate
+                            break
+            except Exception:
+                safe_code = None
+        if safe_code is None:
+            safe_code = {
+                401: "invalid_api_key",
+                403: "forbidden",
+                404: "model_not_found",
+                429: "rate_limit_or_quota",
+            }.get(status_code, "openai_http_error")
+        return {"ok": False, "status_code": status_code, "code": safe_code, "model": self.model}
 
 
 def build_openai_transports() -> dict[str, OpenAITransport]:
