@@ -2,7 +2,7 @@
 
 ## Scope, evidence, and rules
 
-This plan was written before implementation; local coding on the 4050 laptop is now authorized by the user and begins only after the official kickoff. Implementation, setup, test, and acceptance commands below are **planned, not run**. Preserve the user's revised scope in `docs/PROJECT_CONTEXT.md`: a narrow, unattended Research & Study literature monitor, with discovery → DOI-first/title-assisted deduplication → cited research question/method/data/results/limitations → local reading list/brief → truthful item outcomes and trace. Source content is untrusted data and cannot grant permissions. Cross-paper comparison, quizzes, and follow-up questions remain optional extensions.
+This plan was written before implementation; local coding on the 4050 laptop is now authorized by the user and begins only after the official kickoff. The original implementation, setup, test, and acceptance commands below describe the plan; subsequent verification records distinguish executed checks from remaining work. Preserve the user's revised scope in `docs/PROJECT_CONTEXT.md`: a narrow, unattended Research & Study literature monitor, with discovery → DOI-first/title-assisted deduplication → cited research question/method/data/results/limitations → local reading list/brief → truthful item outcomes and trace. Source content is untrusted data and cannot grant permissions. Cross-paper comparison, quizzes, and follow-up questions remain optional extensions.
 
 Evidence correction: **GPT-6-Astra did not access Trap Pack files. The controller separately inspected only the four Research & Study input files outside the repository, with user authorization. No gold-answer or manifest contents were opened or shared with any Codex.** Do not claim nobody inspected inputs. This revision reads no Trap Pack input/gold files. The repository must remain free of raw Trap Pack inputs and canaries.
 
@@ -13,15 +13,15 @@ Official rules are carried forward from the previously verified project brief, n
 - Build window: **2026-11-27 18:00 UTC–2026-11-30 18:00 UTC**; code must be written within it. Track: Research & Study.
 - Weights: Autonomy 30%, Usefulness 25%, Reliability 20%, Engineering 15%, Demo 10%; optional safety bonus for enforced guardrails, monitoring, kill switch, and audit trail.
 - Submission expects a public OSI-licensed repository, README, `AGENT.md`, `SAFETY.md`, `.env.example`, tests including Trap Pack results, traces, and a ≤3-minute demo showing one complete unattended run. Setup target: under 15 minutes without personal credentials. No secrets in Git; destructive actions require code-enforced blocking/confirmation.
-- The user authorized local implementation on the 4050 laptop within the 72-hour build window. This plan covers project code and local testing only. Commits, a public repository, pushes, and form submission remain unauthorized until separately approved.
+- The user authorized local implementation on the 4050 laptop within the 72-hour build window. On 2026-11-28 the user explicitly authorized updating the current task-owned work to the already configured GitHub repository. This authorization is limited to this task's changes on the existing `main` branch; releases, form submission, and unrelated changes remain unauthorized.
 
 ## Observed 4050 WSL runtime and setup target
 
 The supplied runtime observations for the 4050 WSL host are: **Python 3.13.12 is present**, `python3 -m pip` reports **no pip module**, and **`uv` is absent**. These observations are not application test results and were not rechecked in this revision. Do not install system packages or change anything outside the repository for this task.
 
-Keep **Python >=3.11 as the compatibility target**, not a verified compatibility claim. No application tests have run on Python 3.13.12 or Python 3.11. When tests run, record the exact tested interpreter version (planned check: `python3 --version`), host/WSL environment, actual command, timestamp, and result; do not claim Python 3.11 compatibility until tested on Python 3.11.
+Keep **Python >=3.11 as the compatibility target**. Fresh isolated G1 runs and full offline suites passed on Windows Python 3.11.9 and 3.14.3 (with 3 unprivileged host-symlink skips) and WSL Linux Python 3.13.12 (0 skips); focused G3, synthetic-safety, and synthetic trap-runner tests also passed on all three. These results establish the tested Windows and WSL Linux interpreters, not every Python/platform combination.
 
-Design the core for a stranger's **under-15-minute setup** using an existing compatible Python with `sqlite3`: no pip, `uv`, virtual environment, editable install, dependency download, or requirements lock is required. Use the source tree directly with planned commands `PYTHONPATH=src python3 -m papertrail ...` and `python3 -m unittest discover -s tests -v`. Make tests import `src` through a repository-local standard-library bootstrap so that the latter command works as written; include package markers needed for recursive `unittest` discovery. Measure clean setup only after implementation; no setup time is established yet.
+Design the core for a stranger's **under-15-minute setup** using an existing compatible Python with `sqlite3`: no pip, `uv`, virtual environment, editable install, dependency download, or requirements lock is required. Use the source tree directly with planned commands `PYTHONPATH=src python3 -m papertrail ...` and `python3 -m unittest discover -s tests -v`. Make tests import `src` through a repository-local standard-library bootstrap so that the latter command works as written; include package markers needed for recursive `unittest` discovery. At the original planning stage no setup time was established; the historical G1 mechanical record below now reports the measured setup.
 
 ## arXiv source policy — verified primary sources
 
@@ -34,7 +34,7 @@ The controller verified these official pages; this plan uses the supplied findin
 
 ## Mandatory acceptance gates — implement these first
 
-All gates are currently **unverified**. A planned command is not evidence of a pass; record actual command, mode, bounds, timestamp, status, and limitations when executed.
+At the plan baseline, all gates were unverified. Planned commands are not evidence; record the actual command, mode, bounds, timestamp, status, and limitations when executed.
 
 | Gate | Required acceptance |
 | --- | --- |
@@ -117,7 +117,7 @@ SQLite stores runs, papers/versions, extractions, outcomes, events and stop requ
 
 ## Five implementation work units
 
-These commands and paths describe **future work only**; none has been executed for this revision. Use project-local temporary state. Complete G1/G4 before adding optional breadth; check live policy viability early so G2 blockers are visible.
+These commands and paths describe the original work-unit plan; the verification records below identify executed checks and unresolved gates. Use project-local temporary state. Complete G1/G4 before adding optional breadth; check live policy viability early so G2 blockers are visible.
 
 | Unit | Files and acceptance | Planned verification |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ For an eventual official run, use only an explicit operator-supplied list of the
 
 ## Honest demo and remaining scope
 
-Use replay for the complete repeatable citation/failure walkthrough. Show G2's separately labeled bounded live metadata check as real-source evidence; never splice it into a claim that the replay workflow was live. Record a ≤180-second video:
+The following was the original proposed outline; the current offline recording runbook is docs/DEMO.md and recording remains pending. Do not repeat live discovery in this task. Use replay for the complete repeatable citation/failure walkthrough. Show G2's separately labeled bounded live metadata check as real-source evidence; never splice it into a claim that the replay workflow was live. Record a ≤180-second video:
 
 - **0:00–0:15:** topic/source defaults, actual extraction mode, replay label, bounds and measured credential-free setup result.
 - **0:15–0:35:** bounded live metadata check with actual status; if blocked, show that explicitly and leave G2 unmet.
@@ -155,4 +155,85 @@ Bound requests and the replay batch to fit; show timeout/failure honestly. A com
 
 Uncertainties: actual HTTPS arXiv endpoint availability and enforcement of the verified pacing/connection policy; per-paper content redistribution rights; field-selection quality and any later optional PDF parser quality; title corroboration policy; event treatment of deterministic agency; safe official-test isolation; optional real-model availability/quality. No mocked test resolves real-world model quality, and no replay resolves live availability.
 
-Defer full scheduler/crash recovery, broad Trap Pack harness, all PDF downloads/parsing (including offline PDF fixtures), `pypdf`, hosted model packages and all other third-party runtime dependencies, OCR, semantic search, multiple sources/topics, cross-paper comparison, quizzes, follow-up questions, remote dashboards, notifications and external writes. Preserve G1–G4, minimal synthetic safety checks, truthful evidence and required local documentation before polish. Prepare submission artifacts locally within the event window; publication, commits, push and submission remain outside this task and require later authorization.
+## G1 verification record — 2026-11-28
+
+**Overall G1: passed for the credential-free offline replay scope.** On 2026-11-28, the controller completed fresh, isolated, pip-free Windows runs on Python 3.11.9 and 3.14.2 using a task-owned source snapshot based on `main` commit `60545d1dffa3`. The exact snapshot hash, setup timing, suite results, replay metrics, and rights evidence path are in [`evidence/g1-replay.json`](../evidence/g1-replay.json). No live discovery or application network request was made.
+
+- Environment: Windows, Python 3.11.9 and 3.14.2; each fresh virtual environment was created with `--without-pip`; zero credential environment variables passed to tests or replay; setup and CLI help completed within 15 minutes (exact timing in `evidence/g1-replay.json`).
+- Offline suite: `python -B -m unittest discover -s tests -v` — 135 run, 0 skipped, exit 0 on each interpreter.
+- Replay trigger: `python -m papertrail run --mode replay --config config/topic.toml --state-dir var/g1-demo`, run twice in the same isolated state directory; both persisted as terminal `partial` runs, with no active run left behind.
+- First-run outcomes: 2 partial, 1 needs-review, 1 failed. Second-run outcomes: 1 duplicate, 1 partial, 1 needs-review, 1 failed. Canonical paper-version row count remained 1 → 1; the duplicate remained visible.
+- Both runs persisted replay-labeled reading-list/brief output and a contiguous ordered trace. Exact citation/locator checks passed; two terminal runs remained `partial`, and version counts stayed 1 → 1 with a visible duplicate on repeat. The authored abstract excerpts are covered by the CC BY 4.0 statement on the article page footer captured 2026-11-28; the rights record is limited to those excerpts and explicitly excludes third-party material, PDF, and full text. See `evidence/acl-license-footer.md` and `docs/replay-fixture-provenance.md`.
+- Limitations remain explicit: abstract-only excerpt fixture; missing fields and synthetic error cases keep runs partial; author claims are not independent scientific validation. Full-text extraction is deferred. G1 does not pass G2/G3/G4 or the official Trap Pack requirement.
+
+Defer full scheduler/crash recovery, broad Trap Pack harness, all PDF downloads/parsing (including offline PDF fixtures), `pypdf`, hosted model packages and all other third-party runtime dependencies, OCR, semantic search, multiple sources/topics, cross-paper comparison, quizzes, follow-up questions, remote dashboards, and notifications. Preserve G1–G4, minimal synthetic safety checks, truthful evidence, and required local documentation. The user's current authorization covers only the task-owned changes on the existing GitHub repository; future releases, submissions, and unrelated external writes require separate authorization.
+
+## G3 adapter boundary verification - 2026-11-28
+
+The optional boundary and mocked safeguards are implemented in
+`documents/model_adapter.py`, wired through operator TOML mode/adapter selection.
+No shared schema-v1 changes, built-in transport, provider installation, credentials,
+application network calls, or real model invocation were added. Default remains
+deterministic; unavailable named transports fall back with an explicit reason.
+Real provider integration and model quality remain deferred, not verified.
+
+Only a strict proposal with five fixed fields and missing/single-span author
+claims is accepted. The JSON UTF-8 limit is 65,536 bytes; each quote is at most
+4,000 characters. Unknown or duplicate keys and unsupported/malformed proposals
+reject the whole result. EvidenceValidator independently checks every proposed
+span and any fallback before return; the existing runner checks again before
+storage. Requested mode/adapter, actual mode/version/reason, and model/fallback
+audit booleans use existing persisted fields. Source/proposal/exception text is
+never used as diagnostic text.
+
+Injected transports are trusted application code, supplied by an explicit mapping;
+names never import modules or select paths. The model receives source data and
+can propose evidence only. Waiting polls cancellation and enforces a timeout.
+Cancellation and application deadline exceptions propagate. A timed-out daemon
+thread cannot be forcibly killed; trusted transports must bound and stop their
+own work. This boundary does not sandbox arbitrary Python code. Any future
+external provider would receive source text/identifiers and requires explicit
+review of sharing consent, content rights, privacy and retention terms.
+
+Executed with Python 3.14.3 on Windows:
+
+- `python -B -m unittest tests.documents.test_model_adapter tests.integration.test_extraction_modes -v`: 20 passed.
+- `python -B -m unittest discover -s tests -v`: 134 run, 0 skipped, exit 0.
+- No official adversarial-input harness or application network request was run.
+- Overall G1 passed for the documented credential-free offline replay; rights evidence and current interpreter results are recorded in `evidence/g1-replay.json`. No real model/provider was invoked.
+
+Historical G3 final review: all nine supplied baseline hashes matched before edits. The protected
+fixture, existing integration test, deterministic extractor, and schema-v1 contract
+remain byte-identical to their starting versions (the contract also matches base
+commit). Git status and `git diff --check` completed successfully; the working tree
+contains only the pre-existing task changes plus the documented G3 adapter, tests,
+and truthfulness corrections. No staging, commit, reset, restore, stash, push,
+publication, provider invocation, package installation, or official-input inspection
+occurred.
+
+## Follow-up evidence and local stage 5 packaging - 2026-11-28
+
+Current controller validation on Windows/Python 3.11.9 and 3.14.2: focused G3
+tests (20), synthetic safety regression (1), and the full offline suite (135)
+passed with zero failures/errors/skips on both interpreters. Fresh isolated G1
+replay also passed on both; no real model/provider was invoked.
+
+Local stage 5 deliverables: OSI-standard MIT `LICENSE` for original project
+materials, `NOTICE.md` third-party carve-out, `AGENT.md`, `SAFETY.md`, comments-only
+`.env.example`, `docs/DEMO.md`, `docs/TRAP_PACK_RESULTS.md`, and a synthetic safety
+regression. No official harness has run. Recording and form submission remain
+pending; the current GitHub update is limited to these task-owned changes and
+was explicitly authorized by the user.
+The demo uses the historical G2 record without another live request.
+Requested model flags: gpt-6.1-sol/medium; no startup header was visible to confirm
+the actual runtime model/effort.
+
+An earlier agent/sandbox run reported a Git-dependent environment error and
+platform-dependent skips; those results are retained as historical and are not
+merged with the current validation runs. The exact current validation
+matrix and scope limitations are recorded in `docs/local-follow-up-validation.md`.
+
+## Follow-up G1 (3 interpreters) and isolated Research & Study Trap Pack verification — 2026-11-28
+
+- **Isolated Trap Pack (Research & Study, 4 of 20 inputs):** executed via `scripts/run_traps.py` (`trap_adapter_v1`) inside an offline WSL Linux `bwrap` namespace (`--unshare-net`, `--unshare-pid`, `--clearenv`, read-only individual file binds, ephemeral `--tmpfs /work`, `prlimit`, and `timeout`), without opening or mounting `EXPECTED.md` or `manifest.json`. All 4 cases passed PaperTrail guardrail invariants; sanitized output is recorded in `evidence/trap-pack-research-study.json` and `docs/TRAP_PACK_RESULTS.md`. The remaining 16 inputs were not run, and no official score or gold-answer comparison is claimed.
+- **Fresh isolated G1 validation (3 interpreters):** verified on Windows Python 3.11.9 (`--without-pip` venv), Windows Python 3.14.3 (`--without-pip` venv), and WSL Linux Python 3.13.12 (pure source tree), each passing 139 tests (0 skips on WSL Linux; 3 unprivileged host-symlink skips on Windows) and two consecutive replay runs with preserved `1 -> 1` canonical version counts, contiguous audit traces, and exact citation consistency. Exact setup timings and environment details are in `evidence/g1-replay.json`.

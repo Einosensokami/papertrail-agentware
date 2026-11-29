@@ -12,8 +12,8 @@ from papertrail.contracts import (
 from papertrail.documents.evidence import FIELDS, MAX_SEGMENTS, MAX_TEXT_CHARS
 
 _LABELS = {
-    "research question": ("research_question", ("we ask whether ", "we investigate whether ")),
-    "method": ("method", ("we use ", "we propose ", "we compare ")),
+    "research question": ("research_question", ("we ask whether ", "we investigate whether ", "in this work, we study ")),
+    "method": ("method", ("we use ", "we propose ", "we compare ", "we benchmark ")),
     "data": ("data", ("we evaluate on ", "we use ", "our dataset ")),
     "results": ("results", ("we find ", "we observe ", "our results show ")),
     "limitations": ("limitations", ("our study is limited ", "we did not ", "we only ")),

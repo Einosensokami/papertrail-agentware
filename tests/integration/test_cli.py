@@ -1,7 +1,8 @@
-"""End-to-end offline replay checks using only original synthetic records."""
+"""End-to-end offline replay with a licensed excerpt and synthetic failures."""
 
 from contextlib import redirect_stdout
 from io import StringIO
+import html
 import json
 import os
 from pathlib import Path
@@ -81,20 +82,34 @@ class CLIIntegrationTests(unittest.TestCase):
         records = store.committed_records()
         self.assertEqual(len(records), 1)
         document = json.loads(records[0]["document"])
+        candidate = json.loads(records[0]["candidate"])
         extraction = json.loads(records[0]["extraction"])
         text = document["segments"][0]["text"]
+        reading = (self.state / "reading-list.md").read_text(encoding="utf-8")
+        visible_reading = html.unescape(reading)
         self.assertEqual(document["availability"], "abstract_only")
+        supported_fields = {"research_question", "method"}
         for field in FIELDS:
+            if field not in supported_fields:
+                self.assertEqual(extraction[field]["state"], "missing")
+                self.assertEqual(extraction[field]["spans"], [])
+                continue
             self.assertEqual(extraction[field]["state"], "supported")
             span = extraction[field]["spans"][0]
-            self.assertEqual(text[span["start"]:span["end"]], span["quote"])
+            self.assertTrue(text[span["start"]:span["end"]] == span["quote"],
+                            "validated citation differs from its canonical source span")
+            self.assertTrue(span["quote"] in visible_reading,
+                            "validated citation is missing from the rendered reading list")
             self.assertEqual(span["document_digest"], document["digest"])
-            self.assertEqual(span["source_id"], "synthetic:lantern:001")
-        reading = (self.state / "reading-list.md").read_text(encoding="utf-8")
-        self.assertIn("SYNTHETIC REPLAY ONLY", reading)
+            self.assertEqual(span["source_id"], "acl:2024.findings-emnlp.449")
+            self.assertEqual(span["source_url"], "https://aclanthology.org/2024.findings-emnlp.449/")
+        self.assertEqual(candidate["doi"], "10.18653/v1/2024.findings-emnlp.449")
+        provenance = (ROOT / "docs/replay-fixture-provenance.md").read_text(encoding="utf-8")
+        self.assertIn("CC BY 4.0", provenance)
+        self.assertIn(candidate["doi"], provenance)
+        self.assertIn("BERGEN: A Benchmarking Library for Retrieval-Augmented Generation", visible_reading)
         self.assertIn("Acquisition: replay", reading)
         self.assertIn("Locator: abstract [", reading)
-        self.assertIn("We ask whether lantern cards", reading)
         for relative in result["paths"]:
             output = (ROOT / relative).resolve()
             self.assertTrue(output.is_relative_to(self.state.resolve()))
@@ -109,7 +124,8 @@ class CLIIntegrationTests(unittest.TestCase):
         self.assertEqual(again["counts"],
                          {"duplicate": 1, "partial": 1, "needs_review": 1, "failed": 1})
         self.assertEqual(len(store.committed_records()), 1)
-        self.assertEqual((self.state / "reading-list.md").read_text(encoding="utf-8"), reading)
+        self.assertTrue((self.state / "reading-list.md").read_text(encoding="utf-8") == reading,
+                        "repeat run changed the rendered reading list")
         status = self.command("status", "--state-dir", self.state,
                               "--run-id", result["run_id"])
         self.assertEqual(status, result)

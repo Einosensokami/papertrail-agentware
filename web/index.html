@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaperTrail — Local Research &amp; Evidence Workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PT</div>
+        <div>
+          <h1 class="brand-title">PaperTrail</h1>
+          <p class="brand-subtitle" data-i18n="brand_subtitle">Local Research &amp; Evidence Workbench · 127.0.0.1</p>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <span id="mode-badge" class="pill pill-neutral" data-i18n="mode_checking">Checking local backend...</span>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="lang-en" type="button" class="lang-btn is-active">EN</button>
+          <button id="lang-zh" type="button" class="lang-btn">繁中</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="Primary sections">
+    <div class="container tabbar-inner" role="tablist">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="workspace" data-i18n="tab_workspace">Workspace &amp; Agent</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="library" data-i18n="tab_library">Reading List</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <div id="status-banner" class="banner banner-info" role="status"></div>
+
+    <section id="panel-workspace" class="tab-panel" role="tabpanel"></section>
+    <section id="panel-library" class="tab-panel is-hidden" role="tabpanel"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="muted" data-i18n="footer_license">Local-only PaperTrail application (127.0.0.1) · MIT License · Zero external dependencies.</p>
+    </div>
+  </footer>
+</body>
+</html>

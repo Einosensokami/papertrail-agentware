@@ -8,11 +8,11 @@ import signal
 import tomllib
 
 from . import __version__
-from .contracts import AcquisitionMode, CancelToken, RunConfig, RunState
+from .contracts import AcquisitionMode, CancelToken, ExtractionMode, RunConfig, RunState
 from .documents.arxiv import ArxivAcquisition, validate_config
 from .documents import network
 from .documents.evidence import EvidenceValidator
-from .documents.extract import DeterministicExtractor
+from .documents.model_adapter import select_extractor
 from .documents.replay import ReplayAcquisition
 from .workflow import SQLiteStore, run_once
 
@@ -56,6 +56,16 @@ def build_parser():
         child = commands.add_parser(command)
         child.add_argument("--state-dir", required=True)
         child.add_argument("--run-id", required=True)
+    serve = commands.add_parser("serve", help="Local-only web workbench and file-upload API (127.0.0.1)")
+    serve.add_argument("--host", choices=("127.0.0.1",), default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--config", default="config/topic.toml")
+    serve.add_argument("--state-dir", default="var/web-demo")
+    serve.add_argument("--open", action="store_true", help="Open the local workbench URL in your browser")
+    watch = commands.add_parser("watch", help="Autonomous bounded inbox watcher until interrupted")
+    watch.add_argument("--config", default="config/topic.toml")
+    watch.add_argument("--state-dir", default="var/watch-demo")
+    watch.add_argument("--interval", type=float, default=3.0)
     return parser
 
 
@@ -66,17 +76,17 @@ def _config(filename, state, live=False):
     if len(raw) > 65_536:
         raise ValueError("config_limit")
     values = tomllib.loads(raw.decode("utf-8"))
-    allowed = BOUNDS | {"topic", "query", "acquisition_mode", "extraction_mode"}
+    allowed = BOUNDS | {"topic", "query", "acquisition_mode", "extraction_mode", "adapter"}
     if set(values) - allowed:
         raise ValueError("invalid_config")
     mode = values.pop("acquisition_mode", "replay")
-    if (mode not in (("replay", "live") if live else ("replay",)) or
-            values.pop("extraction_mode", "deterministic") != "deterministic"):
+    if mode not in (("replay", "live") if live else ("replay",)):
         raise ValueError("unsupported_mode")
-    # Include all four synthetic demo records for offline replay.
+    # Include all four offline demo records: excerpt and synthetic edge cases.
     values.setdefault("max_items", 3 if live else 4)
     config = RunConfig(**values, state_root=state,
                        acquisition_mode=AcquisitionMode.LIVE if live else AcquisitionMode.REPLAY)
+    select_extractor(config)  # Validate explicit mode/adapter selection before state writes.
     if live:
         validate_config(config)
     return config
@@ -119,10 +129,84 @@ def _live_evidence(acquisition):
     return result
 
 
-def main(argv=None):
+def main(argv=None, *, transports=None):
     args = build_parser().parse_args(argv)
     try:
         state = _confined(args.state_dir)
+        if args.command == "serve":
+            import threading
+            import webbrowser
+            from .web import create_server
+
+            server = create_server(
+                _confined(ROOT / "web"),
+                _confined(args.config),
+                state,
+                host=args.host,
+                port=args.port,
+            )
+            url = f"http://{args.host}:{server.server_port}"
+            print(
+                json.dumps(
+                    {
+                        "listening": url,
+                        "mode": "local_interactive",
+                        "live_discovery_enabled": False,
+                    },
+                    sort_keys=True,
+                    ensure_ascii=True,
+                ),
+                flush=True,
+            )
+            if args.open:
+                timer = threading.Timer(0.25, webbrowser.open, args=(url,))
+                timer.daemon = True
+                timer.start()
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                server.server_close()
+            return 0
+        if args.command == "watch":
+            import threading
+            from .workflow.watcher import InboxWatcher
+
+            if not (1.0 <= args.interval <= 300.0):
+                raise ValueError("invalid_interval")
+            config = _config(args.config, state, live=False)
+            watcher = InboxWatcher(
+                state / "inbox",
+                lambda: _config(args.config, state, live=False),
+                state,
+            )
+            stop_event = threading.Event()
+            previous = signal.signal(signal.SIGINT, lambda *_: stop_event.set())
+            print(
+                json.dumps(
+                    {
+                        "watching": str((state / "inbox").relative_to(ROOT)),
+                        "extraction_mode": config.extraction_mode.value,
+                        "interval_seconds": args.interval,
+                    },
+                    sort_keys=True,
+                    ensure_ascii=True,
+                ),
+                flush=True,
+            )
+            try:
+                while not stop_event.is_set():
+                    cycle = watcher.run_cycle(config.extraction_mode)
+                    if cycle is not None:
+                        print(json.dumps(cycle, sort_keys=True, ensure_ascii=True), flush=True)
+                    stop_event.wait(args.interval)
+            except KeyboardInterrupt:
+                pass
+            finally:
+                watcher.stop()
+                signal.signal(signal.SIGINT, previous)
+            return 0
         if args.command in ("run", "discover"):
             live = args.command == "discover"
             if live and state != _confined(ROOT / "var" / "live-check"):
@@ -130,11 +214,21 @@ def main(argv=None):
             config = _config(args.config, state, live=live)
             acquisition = (ArxivAcquisition() if live else
                            ReplayAcquisition(_confined(ROOT / "fixtures" / "demo")))
+            effective_transports = transports
+            if (
+                not live
+                and effective_transports is None
+                and config.extraction_mode is ExtractionMode.MODEL_ASSISTED
+                and config.adapter == "openai"
+            ):
+                from .documents.openai_transport import build_openai_transports
+
+                effective_transports = build_openai_transports()
             store = SQLiteStore(state)
             cancel = CancelToken()
             previous = signal.signal(signal.SIGINT, lambda *_: cancel.cancel())
             try:
-                summary = run_once(config, acquisition, DeterministicExtractor(),
+                summary = run_once(config, acquisition, select_extractor(config, effective_transports),
                                    EvidenceValidator(), store, cancel)
             finally:
                 signal.signal(signal.SIGINT, previous)
