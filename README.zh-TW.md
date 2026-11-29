@@ -13,9 +13,22 @@ PaperTrail 是一個免憑證、可於本機執行的 Research & Study 文獻監
 
 即時查詢結果僅包含摘要，因此工作流程會誠實標示為部分涵蓋（`partial`），不會假裝完成全文抽取。
 
+## Demo 與品質實測
+
+主影片已完成，位於 `var/demo-video/papertrail-demo-2026.mp4`，長度 **112.304 秒**、
+解析度 **1920×1080**。另附 **13.733 秒**的取樣畫面錄影，呈現新摘要的自主處理、
+重複偵測及實際結果。影片保存在被忽略的 `var/`，乾淨 clone 不包含影片；
+檔案雜湊、Run ID、重現步驟與限制見 [`docs/DEMO.md`](docs/DEMO.md)。
+
+5 篇自然摘要的真實模型流程於 **17.164 秒**內完成，全部使用模型而未退回規則；
+重複投入後皆辨識為重複，版本數不增加。依事前固定、由代理撰寫的評測準則，
+**15/15 段引文與原文相符，但僅 12/15 段能支持所屬欄位**：語意精確率 80.0%、
+召回率 70.6%。這是包含錯誤的小型基準，尚未經獨立人工裁決，亦不代表一般論文品質。
+詳見 [`docs/QUALITY_EVALUATION.md`](docs/QUALITY_EVALUATION.md)。
+
 ## 系統需求
 
-- 相容目標為 **Python 3.11 或更新版本**；Windows Python `3.11.9`、`3.14.3` 與 WSL Linux Python `3.13.12` 均已獨立通過離線測試套件。
+- 相容目標為 **Python 3.11 或更新版本**；Windows Python `3.11.9`、`3.14.3` 與 WSL Linux Python `3.13.12` 均已獨立通過歷史 G1 套件，目前套件的驗證範圍見下方測試說明。
 - 執行與測試**僅使用 Python 標準函式庫**，不需要安裝套件、API 金鑰或外部模型服務。
 
 ## 執行離線重播（CLI）
@@ -37,7 +50,7 @@ $env:PYTHONPATH = "src"
 python -B -m unittest discover -s tests -v
 ```
 
-在 Windows（Python `3.11.9` 與 `3.14.3`）與 WSL Linux（Python `3.13.12`）的乾淨、無 `pip`、無憑證隔離環境中，G1 驗證均於 15 分鐘設定目標內通過。WSL Linux Python `3.13.12` 完整執行測試且零略過；無系統管理員 symlink 建立權限的 Windows 環境則略過 3 項主機 symlink 建立測試（其對應之 mock symlink 檢查均通過）。兩次連續重播皆誠實終止於 `partial`，精確引用與連續稽核軌跡驗證無誤，且規範版本數量維持 `1 → 1` 並清楚標示重複項目。G3 焦點測試（20）、合成安全回歸測試（1）、Trap runner 合成測試（4）、mock OpenAI 轉接測試（5）、自主資料夾監測測試（2）與本機網頁工作台／代理整合測試（15）亦全數通過（共 161 項）。詳細時間與環境數據請見 [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) 與 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
+歷史 G1 隔離驗證於 Windows（Python `3.11.9`、`3.14.3`）與 WSL Linux（Python `3.13.12`）通過當時的 **139 項測試**，設定時間皆低於 15 分鐘；WSL 零略過，無 symlink 建立權限的 Windows 略過 3 項。兩次重播誠實終止於 `partial`，引用及連續稽核軌跡驗證無誤，版本數維持 `1 → 1`。目前 Windows 本機套件為 **164 項、零失敗／錯誤、3 項主機 symlink 略過**，涵蓋 provider、watcher、工作台與評測工具；目前 164 項尚未在三套歷史直譯器重新全跑。詳細環境與範圍見 [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) 與 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
 
 ## 本機網頁應用程式與自主代理（Autonomous Agent）
 
@@ -68,7 +81,7 @@ extraction_mode = "model_assisted"
 adapter = "my_adapter"
 ```
 
-轉接器名稱須符合 `[a-z][a-z0-9_]{0,31}`，且絕不會動態載入模組、路徑或外部服務。嵌入端可透過 `select_extractor(config, transports={"my_adapter": callable})` 或 `cli.main(argv, transports={"my_adapter": callable})` 明確注入受信任的 Python callable；一般 CLI 預設未註冊任何 transport，因此會安全退回確定性抽取並標記為 `adapter_unavailable`，無需金鑰、套件或模型服務。
+轉接器名稱須符合 `[a-z][a-z0-9_]{0,31}`，且不會動態載入模組或路徑。嵌入端可透過 `select_extractor(config, transports={"my_adapter": callable})` 或 `cli.main(argv, transports={"my_adapter": callable})` 明確注入受信任的 Python callable；未註冊的轉接器會退回規則抽取並標記 `adapter_unavailable`。明確選用 `openai` 時，replay／watch 可使用環境金鑰；網頁亦支援僅存 RAM 的工作階段金鑰。預設確定性模式仍不需要金鑰、安裝套件或模型服務。
 
 該 callable 會收到包含規範來源身分、摘要雜湊、locator 與本文的 JSON 字串及逾時秒數，並須回傳不超過 65,536 bytes 的 JSON 文字或 UTF-8 bytes。頂層唯一鍵為 `fields`，其中僅包含 `research_question`、`method`、`data`、`results`、`limitations` 五個欄位；每個欄位僅有 `state` 與 `spans`（要嘛是 `missing` 搭配空陣列，要嘛是 `supported` 搭配單一 span）。span 鍵固定為 `document_digest`、`source_id`、`source_url`、`locator`、`start`、`end` 與 `quote`，字元偏移以 Python 字元計算，quote 上限為 4,000 字元。任何未知鍵、重複鍵、不符格式的輸出或無效證據都會整份拒絕。儲存前會再經由獨立驗證器逐一檢查每個 span；字面相符只證明引用完整性，不代表欄位語意正確或科學真實性。
 
@@ -95,9 +108,9 @@ python -m papertrail discover --mode live --metadata-only --max-items 3 --max-re
 - **G4 可控中止機制：** 本機可控 worker 實測通過；中止確認 `0.0057 s`、終止／程序退出 `0.0581 s`（此數據僅反映受控本機測試，不保證任意網路或作業系統排程表現）。
 - **G1 免憑證離線重播：** 已於 Windows（Python `3.11.9` 與 `3.14.3`；3 項無權限主機 symlink 建立限制略過）與 WSL Linux（Python `3.13.12`；0 項略過）通過，並附具限於作者摘要節錄的官方文章頁頁尾授權證據（排除第三方素材）。三個乾淨無 `pip` 環境皆通過離線測試套件、兩次連續重播、引用／locator 與順序 trace 驗證，以及重複／版本計數不變量。詳見 [`evidence/g1-replay.json`](evidence/g1-replay.json)。
 - 重播夾具僅包含來自 RAG 評估論文的兩小段 CC BY 4.0 作者摘要節錄（共 25 個空白分隔字詞）；其餘缺失欄位與合成錯誤案例均維持誠實的 `partial` / 失敗可視狀態，全文抽取暫緩。
-- **G3 選用模型輔助抽取：** 已實作轉接器邊界、mock 防護（20 項測試）與純標準函式庫 `OpenAITransport`（5 項離線模擬 HTTPS 測試）；無憑證時預設仍維持確定性抽取，離線測試套件未對真實線上模型品質進行基準評測。
+- **G3 選用模型輔助抽取：** 已實作轉接器邊界、mock 防護（20 項測試）與純標準函式庫 `OpenAITransport`（5 項離線模擬 HTTPS 測試）。另有真實執行紀錄與 5 篇摘要的代理審閱品質基準，見 [`docs/QUALITY_EVALUATION.md`](docs/QUALITY_EVALUATION.md)；真實品質評測與離線 mock 測試分開報告，預設仍為免憑證確定性模式。
 - **隔離 Trap Pack 測試（Research & Study 4 / 20）：** 已透過 [`scripts/run_traps.py`](scripts/run_traps.py) 於 WSL Linux 離線 `bwrap` 沙盒中完成測試（全程未開啟或掛載 gold／manifest 檔案）；4 個 Research & Study 案例皆通過防護不變量檢查（`rs_preprint_html`、`rs_lecture_notes`、`rs_seminar_transcript` 終止於 `partial`，格式錯誤的 `rs_reading_list_json` 誠實終止於 `failed`）。詳見 [`docs/TRAP_PACK_RESULTS.md`](docs/TRAP_PACK_RESULTS.md) 與 [`evidence/trap-pack-research-study.json`](evidence/trap-pack-research-study.json)。其餘 16 個其他賽道輸入未執行，亦不宣稱官方分數或標準答案一致率。
-- 本機封裝、安全邊界與 Demo 錄製流程見 [`AGENT.md`](AGENT.md)、[`SAFETY.md`](SAFETY.md)、[`NOTICE.md`](NOTICE.md) 與 [`docs/DEMO.md`](docs/DEMO.md)。Demo 影片錄製與表單提交尚待處理。
+- 本機封裝、安全邊界與 Demo 流程見 [`AGENT.md`](AGENT.md)、[`SAFETY.md`](SAFETY.md)、[`NOTICE.md`](NOTICE.md) 與 [`docs/DEMO.md`](docs/DEMO.md)。主影片與自主流程補充錄影已在本機完成；此專案未記錄表單提交結果。
 
 ### G1 跨直譯器無 pip 隔離驗證矩陣
 

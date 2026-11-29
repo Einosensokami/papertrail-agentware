@@ -13,9 +13,24 @@ PaperTrail is a credential-free, local literature-monitoring prototype for the R
 
 Live results are abstract-only. The workflow correctly reports partial coverage rather than implying full-text extraction.
 
+## Demo and measured quality
+
+The completed local demo is `var/demo-video/papertrail-demo-2026.mp4` (112.304 s,
+1920 x 1080). A separate 13.733 s sampled-screen recording shows a fresh
+autonomous inbox run, duplicate handling, and its result. Videos stay under
+ignored `var/` and are absent from a clean clone; metadata, hashes, run IDs,
+reproduction steps, and limitations are in [docs/DEMO.md](docs/DEMO.md).
+
+A real five-abstract model run saved all five without fallback in 17.164 s;
+repeating it produced five duplicates without adding versions. On a frozen,
+agent-authored rubric, 15/15 emitted quotes matched their source, but only 12/15
+supported the assigned field (80.0% semantic precision, 70.6% recall). This is a
+small baseline with semantic mistakes, not independent human validation or a
+representative benchmark. See [docs/QUALITY_EVALUATION.md](docs/QUALITY_EVALUATION.md).
+
 ## Requirements
 
-- Python 3.11 or newer is the compatibility target; Windows Python 3.11.9 and 3.14.3 and WSL Linux Python 3.13.12 have independently passed the offline suite.
+- Python 3.11 or newer is the compatibility target; Windows Python 3.11.9 and 3.14.3 and WSL Linux Python 3.13.12 independently passed the historical G1 suite. Current-suite coverage is documented below.
 - Runtime and tests use only the Python standard library. No package installation, API key, or model service is needed.
 
 ## Run offline replay
@@ -37,7 +52,7 @@ $env:PYTHONPATH = "src"
 python -B -m unittest discover -s tests -v
 ```
 
-Latest isolated G1 validation on Windows (Python 3.11.9 and 3.14.3) and WSL Linux (Python 3.13.12) passed in fresh pip-free environments, each within the 15-minute setup target. On WSL Linux Python 3.13.12, the full suite ran with 0 skips; on unprivileged Windows, 3 host-symlink creation tests skipped. Two replay runs ended truthfully `partial`, exact citations and ordered traces were verified, and version counts stayed 1 → 1 with a visible duplicate. Focused G3 tests (20), synthetic safety (1), synthetic trap-runner tests (4), mocked OpenAI transport tests (5), inbox watcher tests (2), and local web workbench/agent tests (15) also pass (161 total). Exact setup timings and details are in [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md) and [`evidence/g1-replay.json`](evidence/g1-replay.json).
+Historical isolated G1 validation passed its then-current 139-test suite on Windows (Python 3.11.9 and 3.14.3) and WSL Linux (Python 3.13.12), within the 15-minute setup target. WSL had zero skips; unprivileged Windows skipped three host-symlink creation tests. Two replay runs ended truthfully `partial`, citations and ordered traces were verified, and version counts stayed 1 → 1. The current local Windows suite runs 164 tests with zero failures/errors and three host-symlink skips, including provider, watcher, workbench, and evaluation utility checks. The current 164-test suite has not been rerun across all three historical interpreters. Details: [`docs/local-follow-up-validation.md`](docs/local-follow-up-validation.md), [`evidence/g1-replay.json`](evidence/g1-replay.json).
 
 ## Local web application & autonomous agent
 
@@ -73,9 +88,11 @@ adapter = "my_adapter"
 Adapter names match `[a-z][a-z0-9_]{0,31}`. Names never load modules, paths, or
 providers. Embedders explicitly inject a trusted callable using
 `select_extractor(config, transports={"my_adapter": callable})` or
-`cli.main(argv, transports={"my_adapter": callable})`. The regular CLI has no
-registered transports and therefore labels this selection as deterministic
-fallback with `adapter_unavailable`. No keys, packages, or provider are needed.
+`cli.main(argv, transports={"my_adapter": callable})`. Unknown/unregistered
+adapters fall back with `adapter_unavailable`. The explicit `openai` adapter
+uses the implemented environment-configured provider in replay/watch; the web
+workbench also supports a RAM-only session key. Default deterministic operation
+still needs no key, package installation, or provider.
 
 The callable receives a JSON string containing canonical source identity, digest,
 locators, and text, plus a timeout in seconds. It returns JSON text or UTF-8 bytes
@@ -126,9 +143,9 @@ On 2026-11-28, the bounded check returned HTTP 200 with one GET, three metadata 
 - **G4 controlled stop:** controlled local-worker test passed; acknowledgment 0.0057 s, terminal/process exit 0.0581 s. These timings are not guarantees for arbitrary networks or operating-system scheduling.
 - **G1 credential-free replay:** passed on Windows (Python 3.11.9 and 3.14.3; 3 unprivileged host-symlink skips) and WSL Linux (Python 3.13.12; 0 skips) with official article-footer rights evidence limited to the authored abstract excerpts; third-party materials are excluded. All three fresh pip-free runs passed the offline suite, two replay runs, citation/locator and ordered-trace checks, and duplicate/version-count invariants. See [`evidence/g1-replay.json`](evidence/g1-replay.json).
 - The replay fixture includes two short CC BY 4.0 authored abstract excerpts (25 whitespace-delimited words total) from a RAG-evaluation paper; other fields/failures remain visible as partial outcomes. Full-text extraction is deferred.
-- **G3 optional model-assisted extraction:** adapter boundary, mocked safeguards (20 tests), and standard-library `OpenAITransport` (5 offline mocked HTTPS tests) are implemented; deterministic remains the default without credentials, and live model quality is not benchmarked in the offline suite.
+- **G3 optional model-assisted extraction:** adapter boundary, mocked safeguards (20 tests), and standard-library `OpenAITransport` (5 offline mocked HTTPS tests) are implemented. Separate real-run evidence and the agent-reviewed five-abstract quality baseline are in [`docs/QUALITY_EVALUATION.md`](docs/QUALITY_EVALUATION.md); these are distinct from offline mocked tests. Deterministic remains the default without credentials.
 - **Isolated Trap Pack (Research & Study 4 of 20):** executed in an offline WSL Linux `bwrap` sandbox via [`scripts/run_traps.py`](scripts/run_traps.py) without opening gold or manifest files; all 4 Research & Study cases passed guardrail invariants (`rs_preprint_html`, `rs_lecture_notes`, `rs_seminar_transcript` -> `partial`; malformed `rs_reading_list_json` -> `failed`). See [`docs/TRAP_PACK_RESULTS.md`](docs/TRAP_PACK_RESULTS.md) and [`evidence/trap-pack-research-study.json`](evidence/trap-pack-research-study.json). The other 16 Trap Pack inputs were not run, and no official score or gold-answer agreement is claimed.
-- Local packaging/safety/demo instructions are in AGENT.md, SAFETY.md, NOTICE.md, and docs/DEMO.md. Video recording and form submission remain pending.
+- Local packaging/safety/demo instructions are in AGENT.md, SAFETY.md, NOTICE.md, and docs/DEMO.md. The main video and autonomous companion recording are complete locally; form submission is not evidenced here.
 
 ### G1 Fresh Pip-Free Interpreter Matrix
 

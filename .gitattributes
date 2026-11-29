@@ -1,0 +1,2 @@
+# Frozen evaluation reference/review hashes must survive Windows checkouts.
+fixtures/quality/*.json text eol=lf

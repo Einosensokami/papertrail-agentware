@@ -1,5 +1,11 @@
 # PaperTrail — Agentware 2026 build brief
 
+Current-status pointer (2026-11-29): the assignment and original brief below are
+historical. Current implementation/demo status is in `AGENT.md`, `docs/DEMO.md`,
+and `docs/QUALITY_EVALUATION.md`. Model integration and local video recording are
+complete; submission is not evidenced. The five-abstract quality baseline is
+agent-reviewed and includes semantic errors, not just exact-quote success.
+
 ## Product direction from the user's revised plan
 - Project: **PaperTrail**, entering the **Research & Study** track.
 - Build a narrow, unattended literature-monitoring workflow for one research topic and one stable/legal source; do not make a generic research chatbot.

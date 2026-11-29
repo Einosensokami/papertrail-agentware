@@ -1,0 +1,35 @@
+{
+  "prepared_at_utc": "2026-11-29T11:32:29.868756+00:00",
+  "scope": "purposively selected natural English abstracts; not full papers or a representative benchmark",
+  "application_arxiv_requests": 0,
+  "source_page_gets_this_invocation": 1,
+  "papers": [
+    {
+      "source_id": "acl:2024.findings-acl.890",
+      "title": "Found in the middle: Calibrating Positional Attention Bias Improves Long Context Utilization",
+      "source_url": "https://aclanthology.org/2024.findings-acl.890/",
+      "authors": [
+        "Cheng-Yu Hsieh",
+        "Yung-Sung Chuang",
+        "Chun-Liang Li",
+        "Zifeng Wang",
+        "Long Le",
+        "Abhishek Kumar",
+        "James Glass",
+        "Alexander Ratner",
+        "Chen-Yu Lee",
+        "Ranjay Krishna",
+        "Tomas Pfister"
+      ],
+      "license_links": [
+        "http://creativecommons.org/licenses/by/4.0/",
+        "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "html_sha256": "16d2432a1b3835f7c88ecd6d1d865586f94832778340a8418ee43f3c77f3b11b",
+      "abstract_sha256": "fef6dac4a1b33517491f3714b8d61f844d66ebe0ee0aa97c5c4effee4b0e199d",
+      "abstract_characters": 1240,
+      "modification": "HTML text decoded and whitespace collapsed; no labels added or prose rewritten"
+    }
+  ]
+}

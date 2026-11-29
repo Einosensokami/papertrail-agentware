@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "reviewer": "Codex agent; independent human review pending",
+  "scope": "Five purposively selected English abstracts; not a representative or blinded benchmark",
+  "protocol": {
+    "research_question": "An explicitly stated study objective or problem addressed counts; a question mark is not required.",
+    "method": "The authors' proposed technique, framework, or experimental procedure; generic background alone does not count.",
+    "data": "A concrete dataset, sample, evaluation task, or experimental setup; generic reference databases do not count.",
+    "results": "An observed outcome or comparative finding; planned evaluations and hoped-for benefits do not count.",
+    "limitations": "An explicit constraint of this study or proposed method. Background problems and the central finding about evaluated models do not automatically count as study limitations.",
+    "correct_supported": "The exact source quote must independently pass EvidenceValidator and substantively support the assigned field. Overbroad, background-only, or wrongly classified quotes fail semantic review.",
+    "missing": "Mark missing when the abstract lacks explicit support. Do not infer content from the title, full paper, or general knowledge."
+  },
+  "papers": [
+    {
+      "source_id": "acl:2024.findings-emnlp.449",
+      "name": "BERGEN",
+      "expected_present": ["research_question", "method", "data"],
+      "criteria": {
+        "research_question": "Systematic evaluation and reproducible comparison of RAG components.",
+        "method": "The BERGEN library or benchmarking procedure.",
+        "data": "The QA evaluation setting and compared retrieval, reranking, and language model components.",
+        "results": "The abstract describes a study but gives no specific observed comparative finding.",
+        "limitations": "No explicit limitation of the authors' study is supplied."
+      }
+    },
+    {
+      "source_id": "acl:2024.eacl-demo.16",
+      "name": "RAGAs",
+      "expected_present": ["research_question", "method"],
+      "criteria": {
+        "research_question": "Reference-free assessment of RAG pipeline quality.",
+        "method": "Metrics for retrieval context, faithfulness, and generation quality without reference annotations.",
+        "data": "No concrete evaluation dataset, sample, or task configuration is identified.",
+        "results": "The final sentence is a proposed benefit, not a measured result.",
+        "limitations": "General challenges of RAG evaluation are background, not an explicit limitation of the proposed framework."
+      }
+    },
+    {
+      "source_id": "acl:2024.naacl-long.20",
+      "name": "ARES",
+      "expected_present": ["research_question", "method", "data", "results"],
+      "criteria": {
+        "research_question": "Automated evaluation of RAG relevance and faithfulness.",
+        "method": "Synthetic training examples, fine-tuned LM judges, or prediction-powered inference.",
+        "data": "Eight tasks from KILT, SuperGLUE, and AIS or the stated human-annotation evaluation setup.",
+        "results": "Reported evaluation accuracy, annotation efficiency, or domain-shift effectiveness.",
+        "limitations": "Prediction error mitigation describes the method; it is not an explicit study limitation."
+      }
+    },
+    {
+      "source_id": "acl:2024.acl-long.585",
+      "name": "RAGTruth",
+      "expected_present": ["research_question", "method", "data", "results"],
+      "criteria": {
+        "research_question": "Measuring or analyzing hallucinations in RAG responses.",
+        "method": "Corpus construction, case/word-level annotation, benchmarking, or detector fine-tuning.",
+        "data": "The corpus of approximately eighteen thousand generated responses and its annotations.",
+        "results": "The reported competitive small-model detection or hallucination mitigation finding.",
+        "limitations": "General hallucination risk is motivation, not a limitation of this study."
+      }
+    },
+    {
+      "source_id": "acl:2024.tacl-1.9",
+      "name": "Lost in the Middle",
+      "expected_present": ["research_question", "method", "data", "results"],
+      "criteria": {
+        "research_question": "How effectively language models use information across long contexts.",
+        "method": "Analyzing model performance with different information positions or the two-task evaluation.",
+        "data": "Multi-document QA and key-value retrieval tasks.",
+        "results": "Position-dependent performance degradation and the beginning/end advantage.",
+        "limitations": "The evaluated models' central failure is a result, not automatically a limitation of the authors' study."
+      }
+    }
+  ]
+}

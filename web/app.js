@@ -80,6 +80,7 @@
       btn_view_cards: "Detailed Cards",
       library_empty: "No saved papers yet. Drop paper files or paste an abstract in the Workspace tab.",
       library_offline: "Connect to local `python run.py` to inspect saved papers and verified quotes.",
+      quote_check_note: "Quote matched means the quotation matches the source verbatim; field classification and research conclusions still need review. No quote extracted does not prove the information is absent.",
     },
     zh: {
       brand_subtitle: "本機 AI 文獻整理與查證工作台 · 127.0.0.1",
@@ -92,7 +93,7 @@
       banner_offline: "尚未偵測到本機 Python 後端。請先執行 `python run.py`。",
       footer_license: "本機專用 PaperTrail 應用 (127.0.0.1) · MIT 授權 · 零外部依賴。",
       agent_card_title: "自主收件匣與 AI 設定",
-      agent_desc: "自動把你投入的論文整理成研究重點，逐字比對原文防止 AI 編造，並自動攔截重複或 DOI 衝突。",
+      agent_desc: "自動把你投入的論文整理成研究重點，逐字核對引文與原文，並自動攔截重複或 DOI 衝突。",
       btn_agent_start: "啟動自動監控",
       btn_agent_stop: "緊急停止 (Kill Switch)",
       lbl_interval: "檢查頻率：",
@@ -155,6 +156,7 @@
       btn_view_cards: "詳細卡片檢視",
       library_empty: "目前還沒有收錄任何論文。請先在工作台拖入論文檔或貼上摘要。",
       library_offline: "請先執行本機 `python run.py`，即可檢視已收錄的文獻與跨論文比較表。",
+      quote_check_note: "引文已核對只代表與原文逐字相符，欄位分類與研究結論仍需審閱。未抽出佐證不代表原文一定沒有相關資訊。",
     },
   };
 
@@ -1291,6 +1293,7 @@
       el("div", { className: "controls-bar" }, [searchIn, matrixBtn, cardsBtn, refreshBtn, exportBtn]),
     ]));
 
+    panel.appendChild(el("p", { className: "muted", textContent: t("quote_check_note") }));
     const listHost = el("div", { id: "library-list-host" });
     panel.appendChild(listHost);
     renderLibraryListOnly();
@@ -1347,13 +1350,13 @@
               el("span", {
                 className: "pill pill-ok",
                 title: sp.locator + " [" + sp.start + ":" + sp.end + "]",
-                textContent: zh ? "原文佐證" : "Verified",
+                textContent: zh ? "引文已核對" : "Quote matched",
               }),
               el("p", { className: "matrix-quote", title: sp.quote, textContent: shortQuote(sp.quote, 130) }),
             ]));
           } else {
             cells.push(el("td", { className: "matrix-cell" }, [
-              el("span", { className: "cell-empty", textContent: zh ? "— 原文未提及" : "— Not stated in text" }),
+              el("span", { className: "cell-empty", textContent: zh ? "— 未抽出佐證" : "— No quote extracted" }),
             ]));
           }
         }
@@ -1420,7 +1423,7 @@
             el("span", {
               className: isSup ? "pill pill-ok" : "pill pill-neutral",
               title: pillTitle,
-              textContent: isSup ? (zhCards ? "已附原文佐證" : "Verified quote") : (zhCards ? "原文未提及" : "Not stated"),
+              textContent: isSup ? (zhCards ? "引文已核對" : "Quote matched") : (zhCards ? "未抽出佐證" : "No quote extracted"),
             }),
           ]),
         ]);

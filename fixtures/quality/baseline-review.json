@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "reviewer": "Codex agent; no independent human adjudication",
+  "reference_sha256": "dc1510c301d6c850ba673f5902d198af5a6a744d30718ae9628aac0790d38dee",
+  "run_id": "c09f530a5ea34981b27415f95f55070b",
+  "scope": "Post-run semantic review against criteria frozen before this run. Missing fields are scored against expected_present. These judgments are not official Trap Pack answers.",
+  "supported_fields": {
+    "acl:2024.findings-emnlp.449": {
+      "research_question": {"verdict": "correct", "reason": "Identifies the comparison problem addressed by the study."},
+      "method": {"verdict": "correct", "reason": "Identifies the proposed reproducible benchmarking library."},
+      "data": {"verdict": "insufficient_specificity", "reason": "Lists generic component categories but omits the QA setting that supplies concrete evaluation context."},
+      "results": {"verdict": "wrong_field", "reason": "Describes an analysis activity, not an observed outcome."}
+    },
+    "acl:2024.eacl-demo.16": {
+      "method": {"verdict": "correct", "reason": "Describes the reference-free evaluation metrics."}
+    },
+    "acl:2024.naacl-long.20": {
+      "method": {"verdict": "correct", "reason": "Names the proposed evaluation framework and its assessment dimensions; accepted as a high-level framework description."},
+      "data": {"verdict": "correct", "reason": "Names evaluation tasks, datasets, and annotation scale."},
+      "results": {"verdict": "correct", "reason": "Reports effectiveness under domain shifts."}
+    },
+    "acl:2024.acl-long.585": {
+      "research_question": {"verdict": "correct", "reason": "Identifies the hallucination measurement objective."},
+      "method": {"verdict": "correct", "reason": "Identifies the proposed corpus and word-level analysis; accepted as a high-level corpus approach."},
+      "data": {"verdict": "correct", "reason": "States the response corpus and approximate sample size."},
+      "results": {"verdict": "correct", "reason": "Reports competitive hallucination detection using a fine-tuned smaller model."}
+    },
+    "acl:2024.tacl-1.9": {
+      "research_question": {"verdict": "correct", "reason": "States the model-context analysis objective and tasks."},
+      "results": {"verdict": "correct", "reason": "Reports position-dependent performance degradation."},
+      "limitations": {"verdict": "wrong_field", "reason": "Repeats the central finding about evaluated models; the reference protocol does not classify it as a study limitation."}
+    }
+  }
+}

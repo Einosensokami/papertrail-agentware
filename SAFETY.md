@@ -19,8 +19,10 @@ CLI paths are confined to the checkout and state uses transactional SQLite
 commits and one active runner per state directory. Source data has no command
 execution or external write interface. Local reading outputs contain quoted
 evidence; keep var/ private. CLI/events omit raw text and arbitrary exceptions.
-Future provider transports would share canonical text/identifiers and require
-review of rights, consent, retention, and privacy before use.
+The implemented optional OpenAI transport sends canonical text/identifiers to
+`api.openai.com` when explicitly enabled with a session or environment key.
+Session keys remain in server-process memory, not files, SQLite, or browser
+storage. Deterministic mode does not send source text externally.
 
 Model names select an explicit operator-supplied mapping, never imports or paths.
 The independent validator checks proposals and fallback output. Invalid proposals
@@ -44,5 +46,14 @@ gold/canary material is used in synthetic tests.
 Rights for the two authored ACL abstract excerpts are supported by the official
 article-page footer capture under CC BY 4.0; third-party assets/PDFs/full text are
 excluded. G1 passed for the documented credential-free offline replay on Windows
-Python 3.11.9 and 3.14.3 and WSL Linux Python 3.13.12. Real provider quality and
-full-text extraction remain deferred.
+Python 3.11.9 and 3.14.3 and WSL Linux Python 3.13.12. Full-text extraction remains
+deferred. The separate five-abstract model evaluation in
+`docs/QUALITY_EVALUATION.md` is an agent-reviewed baseline, not a certification:
+all 15 emitted spans matched source text, but only 12 supported the assigned
+field under the frozen rubric. Quote validity cannot prevent semantic mistakes.
+
+The submission follow-up records a real autonomous inbox run and duplicate
+handling, plus an idle watcher stop. It does not demonstrate cancellation of an
+in-flight real provider request. Historical G4 tests use a controlled worker.
+Video capture tools (Selenium/Chrome/FFmpeg) are optional developer tools, not
+runtime/test dependencies and not a security boundary.

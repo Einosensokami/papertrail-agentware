@@ -1,5 +1,13 @@
 # PaperTrail implementation plan
 
+Current-status note (2026-11-29): this file preserves historical planning and
+validation notes below. The provider transport, comparison UI, and main demo
+have since been implemented. Use [DEMO.md](DEMO.md),
+[QUALITY_EVALUATION.md](QUALITY_EVALUATION.md), and
+[local-follow-up-validation.md](local-follow-up-validation.md) for current
+evidence; historical statements about deferred integration or pending recording
+are not the current acceptance status.
+
 ## Scope, evidence, and rules
 
 This plan was written before implementation; local coding on the 4050 laptop is now authorized by the user and begins only after the official kickoff. The original implementation, setup, test, and acceptance commands below describe the plan; subsequent verification records distinguish executed checks from remaining work. Preserve the user's revised scope in `docs/PROJECT_CONTEXT.md`: a narrow, unattended Research & Study literature monitor, with discovery → DOI-first/title-assisted deduplication → cited research question/method/data/results/limitations → local reading list/brief → truthful item outcomes and trace. Source content is untrusted data and cannot grant permissions. Cross-paper comparison, quizzes, and follow-up questions remain optional extensions.

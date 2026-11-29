@@ -1,0 +1,452 @@
+{
+  "recorded_at_utc": "2026-11-29T11:28:41.585888+00:00",
+  "kind": "real localhost autonomous inbox run; existing session-configured OpenAI transport",
+  "model": "gpt-4o-mini",
+  "credential_source": "session",
+  "provider_receipt_captured": false,
+  "corpus_sha256": "b2a4d29e956b857514bf6b90057e1d3cac5b67838caa0c86e4382813652b6860",
+  "reference_sha256_before_run": "dc1510c301d6c850ba673f5902d198af5a6a744d30718ae9628aac0790d38dee",
+  "input_records": 5,
+  "staged_files": 1,
+  "first_run_elapsed_seconds": 17.164,
+  "human_actions_during_first_run": 0,
+  "trigger": "single POST /api/agent/inbox by capture script",
+  "baseline_canonical_versions": 3,
+  "first": {
+    "canonical_versions_total": 8,
+    "events": [
+      {
+        "code": "run_started",
+        "metrics": {},
+        "sequence": 1,
+        "timestamp": "2026-11-29T11:28:17.997488+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "partial": 1,
+          "used_fallback": false,
+          "used_model": true
+        },
+        "sequence": 2,
+        "timestamp": "2026-11-29T11:28:21.993451+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "partial": 1,
+          "used_fallback": false,
+          "used_model": true
+        },
+        "sequence": 3,
+        "timestamp": "2026-11-29T11:28:23.729174+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "partial": 1,
+          "used_fallback": false,
+          "used_model": true
+        },
+        "sequence": 4,
+        "timestamp": "2026-11-29T11:28:27.195847+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "partial": 1,
+          "used_fallback": false,
+          "used_model": true
+        },
+        "sequence": 5,
+        "timestamp": "2026-11-29T11:28:30.892948+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "partial": 1,
+          "used_fallback": false,
+          "used_model": true
+        },
+        "sequence": 6,
+        "timestamp": "2026-11-29T11:28:33.907532+00:00"
+      },
+      {
+        "code": "run_partial",
+        "metrics": {
+          "items": 5
+        },
+        "sequence": 7,
+        "timestamp": "2026-11-29T11:28:34.005930+00:00"
+      }
+    ],
+    "outcomes": [
+      {
+        "identity_reason_code": "new_identity",
+        "identity_state": "new",
+        "reason_code": "partial_coverage",
+        "record_id": "item_0",
+        "state": "partial"
+      },
+      {
+        "identity_reason_code": "new_identity",
+        "identity_state": "new",
+        "reason_code": "partial_coverage",
+        "record_id": "item_1",
+        "state": "partial"
+      },
+      {
+        "identity_reason_code": "new_identity",
+        "identity_state": "new",
+        "reason_code": "partial_coverage",
+        "record_id": "item_2",
+        "state": "partial"
+      },
+      {
+        "identity_reason_code": "new_identity",
+        "identity_state": "new",
+        "reason_code": "partial_coverage",
+        "record_id": "item_3",
+        "state": "partial"
+      },
+      {
+        "identity_reason_code": "new_identity",
+        "identity_state": "new",
+        "reason_code": "partial_coverage",
+        "record_id": "item_4",
+        "state": "partial"
+      }
+    ],
+    "summary": {
+      "acquisition_mode": "replay",
+      "counts": {
+        "partial": 5
+      },
+      "extraction_mode": "model_assisted",
+      "finished_at": "2026-11-29T11:28:34.004916+00:00",
+      "incomplete": false,
+      "issues": [],
+      "run_id": "c09f530a5ea34981b27415f95f55070b",
+      "started_at": "2026-11-29T11:28:17.990514+00:00",
+      "state": "partial",
+      "truncated": false
+    }
+  },
+  "repeat": {
+    "canonical_versions_total": 8,
+    "events": [
+      {
+        "code": "run_started",
+        "metrics": {},
+        "sequence": 1,
+        "timestamp": "2026-11-29T11:28:35.193916+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "duplicate": 1
+        },
+        "sequence": 2,
+        "timestamp": "2026-11-29T11:28:35.358124+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "duplicate": 1
+        },
+        "sequence": 3,
+        "timestamp": "2026-11-29T11:28:35.431757+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "duplicate": 1
+        },
+        "sequence": 4,
+        "timestamp": "2026-11-29T11:28:35.505099+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "duplicate": 1
+        },
+        "sequence": 5,
+        "timestamp": "2026-11-29T11:28:35.577335+00:00"
+      },
+      {
+        "code": "item_committed",
+        "metrics": {
+          "duplicate": 1
+        },
+        "sequence": 6,
+        "timestamp": "2026-11-29T11:28:35.640445+00:00"
+      },
+      {
+        "code": "run_succeeded",
+        "metrics": {
+          "items": 5
+        },
+        "sequence": 7,
+        "timestamp": "2026-11-29T11:28:35.742977+00:00"
+      }
+    ],
+    "outcomes": [
+      {
+        "identity_reason_code": "known_version",
+        "identity_state": "duplicate",
+        "reason_code": "duplicate",
+        "record_id": "item_0",
+        "state": "duplicate"
+      },
+      {
+        "identity_reason_code": "known_version",
+        "identity_state": "duplicate",
+        "reason_code": "duplicate",
+        "record_id": "item_1",
+        "state": "duplicate"
+      },
+      {
+        "identity_reason_code": "known_version",
+        "identity_state": "duplicate",
+        "reason_code": "duplicate",
+        "record_id": "item_2",
+        "state": "duplicate"
+      },
+      {
+        "identity_reason_code": "known_version",
+        "identity_state": "duplicate",
+        "reason_code": "duplicate",
+        "record_id": "item_3",
+        "state": "duplicate"
+      },
+      {
+        "identity_reason_code": "known_version",
+        "identity_state": "duplicate",
+        "reason_code": "duplicate",
+        "record_id": "item_4",
+        "state": "duplicate"
+      }
+    ],
+    "summary": {
+      "acquisition_mode": "replay",
+      "counts": {
+        "duplicate": 5
+      },
+      "extraction_mode": "model_assisted",
+      "finished_at": "2026-11-29T11:28:35.741769+00:00",
+      "incomplete": false,
+      "issues": [],
+      "run_id": "f8de4f64fc56412bb75b7793fa916f04",
+      "started_at": "2026-11-29T11:28:35.192141+00:00",
+      "state": "succeeded",
+      "truncated": false
+    }
+  },
+  "checks": {
+    "five_papers_saved": true,
+    "all_model_assisted_without_fallback": true,
+    "abstract_only_honestly_partial": true,
+    "repeat_five_duplicates": true,
+    "version_count_unchanged_on_repeat": true,
+    "watcher_stopped": true,
+    "reference_unchanged": true,
+    "first_contiguous_events": true,
+    "first_terminal_trace": true,
+    "repeat_contiguous_events": true,
+    "repeat_terminal_trace": true
+  },
+  "idle_stop_only": true,
+  "source_acquisition": "previously cached ACL abstracts; no arXiv discovery during capture",
+  "timeline": [
+    {
+      "elapsed_seconds": 2.305,
+      "phase": "before trigger",
+      "agent_state": "stopped",
+      "active_run_id": null,
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 3
+    },
+    {
+      "elapsed_seconds": 2.646,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 3
+    },
+    {
+      "elapsed_seconds": 3.868,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 3
+    },
+    {
+      "elapsed_seconds": 5.064,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 3
+    },
+    {
+      "elapsed_seconds": 6.264,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 3
+    },
+    {
+      "elapsed_seconds": 7.467,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 4
+    },
+    {
+      "elapsed_seconds": 8.671,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 5
+    },
+    {
+      "elapsed_seconds": 9.973,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 5
+    },
+    {
+      "elapsed_seconds": 11.18,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 5
+    },
+    {
+      "elapsed_seconds": 12.344,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 6
+    },
+    {
+      "elapsed_seconds": 13.535,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 6
+    },
+    {
+      "elapsed_seconds": 14.772,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 6
+    },
+    {
+      "elapsed_seconds": 15.978,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 7
+    },
+    {
+      "elapsed_seconds": 17.201,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 7
+    },
+    {
+      "elapsed_seconds": 18.376,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "processing",
+      "active_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "last_run_id": "28fd5ae3148f49f6ac3f1ead0d4fdd8f",
+      "canonical_versions_total": 7
+    },
+    {
+      "elapsed_seconds": 19.566,
+      "phase": "autonomous extraction; no manual intervention",
+      "agent_state": "watching",
+      "active_run_id": null,
+      "last_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "canonical_versions_total": 8
+    },
+    {
+      "elapsed_seconds": 19.818,
+      "phase": "second trigger: duplicate check",
+      "agent_state": "watching",
+      "active_run_id": null,
+      "last_run_id": "c09f530a5ea34981b27415f95f55070b",
+      "canonical_versions_total": 8
+    },
+    {
+      "elapsed_seconds": 21.014,
+      "phase": "second trigger: duplicate check",
+      "agent_state": "watching",
+      "active_run_id": null,
+      "last_run_id": "f8de4f64fc56412bb75b7793fa916f04",
+      "canonical_versions_total": 8
+    },
+    {
+      "elapsed_seconds": 21.324,
+      "phase": "watcher stopped after completion; not an in-flight cancellation",
+      "agent_state": "stopped",
+      "active_run_id": null,
+      "last_run_id": "f8de4f64fc56412bb75b7793fa916f04",
+      "canonical_versions_total": 8
+    },
+    {
+      "elapsed_seconds": 22.692,
+      "phase": "result: source-matched quotes; missing fields retained",
+      "agent_state": "stopped",
+      "active_run_id": null,
+      "last_run_id": "f8de4f64fc56412bb75b7793fa916f04",
+      "canonical_versions_total": 8
+    },
+    {
+      "elapsed_seconds": 23.907,
+      "phase": "result: source-matched quotes; missing fields retained",
+      "agent_state": "stopped",
+      "active_run_id": null,
+      "last_run_id": "f8de4f64fc56412bb75b7793fa916f04",
+      "canonical_versions_total": 8
+    },
+    {
+      "elapsed_seconds": 25.08,
+      "phase": "result: source-matched quotes; missing fields retained",
+      "agent_state": "stopped",
+      "active_run_id": null,
+      "last_run_id": "f8de4f64fc56412bb75b7793fa916f04",
+      "canonical_versions_total": 8
+    }
+  ],
+  "limitations": [
+    "Observer polls and screenshots are sampled, not a continuous desktop capture.",
+    "Run trace plus video supports this observed workflow, not a universal autonomy guarantee.",
+    "No in-flight kill-switch claim is made by this capture.",
+    "No provider response IDs or billing receipts are retained; mode records alone do not prove a provider call."
+  ],
+  "recording": {
+    "path": "var/quality-eval/capture-20261129/continuous-autonomy.mp4",
+    "sha256": "4d8420947409282e5b85af0943b9bc7fb2f4bd62b70928bec9bbb948f92f3d70",
+    "screenshots": 22,
+    "sampled_span_seconds": 23.628,
+    "timing": "frames held for measured monotonic intervals; no cuts or time compression; silent"
+  },
+  "recording_review_note": "The initial observer browser did not start polling after the external trigger; its reading-list view is stale. Use the companion capture for the current result screen. Backend run metrics remain valid."
+}

@@ -1,5 +1,15 @@
 # arXiv metadata source policy
 
+Scope note (2026-11-29): this is the production arXiv discovery policy. The
+separate operator evaluation utility `scripts/prepare_quality_corpus.py` fetches
+only one to five fixed-allowlist ACL abstract pages per invocation, with a
+15-second request timeout, 2 MB response cap, no proxy, redirects, retries, PDF
+downloads, or arXiv API access. It is not a new application acquisition mode or
+an expansion of the production discovery budget. Its preparation made five
+page GETs for quality evaluation and one for the autonomous companion; later
+scoring is offline. Provenance and privacy scope are in
+[QUALITY_EVALUATION.md](QUALITY_EVALUATION.md) and [DEMO.md](DEMO.md).
+
 The controller directly captured the official ACL article-page footer on 2026-11-28 and retained the footer-only evidence in `evidence/acl-license-footer.md`; the capture contains no abstract/body text. No application network request was made.
 
 - [arXiv API User's Manual](https://info.arxiv.org/help/api/user-manual.html): the legacy API returns Atom; parameters include search_query, zero-based start, and max_results. Successive requests require a three-second delay.

@@ -1,3 +1,11 @@
+# Independent Fresh-Machine Verification Log (Historical Snapshot — 2026-11-28)
+
+> **Scope note:** This log was recorded by teammate `@Genyi123` on an independent fresh machine against an early 2026-11-28 snapshot (`114` tests). The HTTP 200 / `var/live-check` checks below correspond to the bounded live arXiv metadata check (G2) rather than the credential-free offline replay gate (G1).
+>
+> For the latest official **164-test** verification, cross-interpreter G1 offline replay, 5-abstract quality baseline, autonomy companion proof, and isolated 4/20 Trap Pack results, see [`README.md`](../README.md), [`docs/DEMO.md`](DEMO.md), [`docs/QUALITY_EVALUATION.md`](QUALITY_EVALUATION.md), and [`evidence/`](../evidence/).
+
+---
+
 Release Acceptance (G1)
 Verification Results
 Automated Tests

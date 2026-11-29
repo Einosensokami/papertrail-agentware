@@ -1,0 +1,26 @@
+{
+  "checked_at_utc": "2026-11-29T11:46:35Z",
+  "verification": "FFprobe container/stream metadata, SHA-256, and selected associated screenshots; no complete audio/synchronization review claimed",
+  "main": {
+    "path": "var/demo-video/papertrail-demo-2026.mp4",
+    "bytes": 4411066,
+    "sha256": "26ae84416042c811e684a252fced911e1e35922b861e05ae47af614ae2b856cb",
+    "duration_seconds": 106.722005,
+    "width": 1920,
+    "height": 1080,
+    "audio_stream_present": true,
+    "under_three_minutes": true
+  },
+  "companion": {
+    "path": "var/autonomy-proof-20261129/continuous-autonomy.mp4",
+    "sha256": "a87e91226f945d97439f87691187a7453fd249005731a3dcb79589c1fd335b58",
+    "screenshots": 12,
+    "sampled_span_seconds": 12.769,
+    "timing": "frames held for measured monotonic intervals; no cuts or time compression; silent",
+    "duration_seconds": 13.733333,
+    "width": 1920,
+    "height": 1080,
+    "audio_stream_present": false
+  },
+  "publishing": "Local ignored var/ artifacts only; not uploaded, committed, or submitted by this follow-up"
+}

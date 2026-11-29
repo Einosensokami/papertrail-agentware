@@ -1,0 +1,590 @@
+{
+  "evaluated_at_utc": "2026-11-29T11:37:52.851265+00:00",
+  "reviewer": "Codex agent; independent human review pending",
+  "scope": "Five purposively selected English abstracts; not a representative or blinded benchmark",
+  "protocol": {
+    "research_question": "An explicitly stated study objective or problem addressed counts; a question mark is not required.",
+    "method": "The authors' proposed technique, framework, or experimental procedure; generic background alone does not count.",
+    "data": "A concrete dataset, sample, evaluation task, or experimental setup; generic reference databases do not count.",
+    "results": "An observed outcome or comparative finding; planned evaluations and hoped-for benefits do not count.",
+    "limitations": "An explicit constraint of this study or proposed method. Background problems and the central finding about evaluated models do not automatically count as study limitations.",
+    "correct_supported": "The exact source quote must independently pass EvidenceValidator and substantively support the assigned field. Overbroad, background-only, or wrongly classified quotes fail semantic review.",
+    "missing": "Mark missing when the abstract lacks explicit support. Do not infer content from the title, full paper, or general knowledge."
+  },
+  "reference_sha256": "dc1510c301d6c850ba673f5902d198af5a6a744d30718ae9628aac0790d38dee",
+  "review_sha256": "d8fbcd7623cf730a10ecf1ca9d4d1a3993934ac3ec5f819e9ba6fc513914a4c5",
+  "corpus_sha256": "b2a4d29e956b857514bf6b90057e1d3cac5b67838caa0c86e4382813652b6860",
+  "private_capture_sha256": "c0a14b993a7258f4f9d39e534b9404b67ac0210b7f317e23bfe5fab7fa001f40",
+  "model": "gpt-4o-mini",
+  "sources": [
+    {
+      "source_id": "acl:2024.findings-emnlp.449",
+      "title": "BERGEN: A Benchmarking Library for Retrieval-Augmented Generation",
+      "source_url": "https://aclanthology.org/2024.findings-emnlp.449/",
+      "authors": [
+        "David Rau",
+        "Hervé Déjean",
+        "Nadezhda Chirkova",
+        "Thibault Formal",
+        "Shuai Wang",
+        "Stéphane Clinchant",
+        "Vassilina Nikoulina"
+      ],
+      "license_links": [
+        "http://creativecommons.org/licenses/by/4.0/",
+        "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "html_sha256": "e49b79a26f6ed2ddb92ce6083b159ef842dc1511ea84a187d7f458004bf0355a",
+      "abstract_sha256": "5472fd2925d0bc8e665ba6a92d4f2ea0132135156eb8decc93d07ab837b60935",
+      "abstract_characters": 832,
+      "modification": "HTML text decoded and whitespace collapsed; no labels added or prose rewritten"
+    },
+    {
+      "source_id": "acl:2024.eacl-demo.16",
+      "title": "RAGAs: Automated Evaluation of Retrieval Augmented Generation",
+      "source_url": "https://aclanthology.org/2024.eacl-demo.16/",
+      "authors": [
+        "Shahul Es",
+        "Jithin James",
+        "Luis Espinosa Anke",
+        "Steven Schockaert"
+      ],
+      "license_links": [
+        "http://creativecommons.org/licenses/by/4.0/",
+        "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "html_sha256": "5b225e0b321b291b8e3c91a34e7d59125b356cfea69719ec9eb534cccb0a5fca",
+      "abstract_sha256": "91c3f2a68318a1cea32812530f7383e77136f5d8027494ad14cfa14bd70b843d",
+      "abstract_characters": 1079,
+      "modification": "HTML text decoded and whitespace collapsed; no labels added or prose rewritten"
+    },
+    {
+      "source_id": "acl:2024.naacl-long.20",
+      "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+      "source_url": "https://aclanthology.org/2024.naacl-long.20/",
+      "authors": [
+        "Jon Saad-Falcon",
+        "Omar Khattab",
+        "Christopher Potts",
+        "Matei Zaharia"
+      ],
+      "license_links": [
+        "http://creativecommons.org/licenses/by/4.0/",
+        "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "html_sha256": "978aa3170e279004040921da987599751d13a4f30bbc2dc5ee97eab02a2eccbb",
+      "abstract_sha256": "5e208a16628946d69bc2e00e68905c0de72e08fac41d42b0838dab5c83014b70",
+      "abstract_characters": 1020,
+      "modification": "HTML text decoded and whitespace collapsed; no labels added or prose rewritten"
+    },
+    {
+      "source_id": "acl:2024.acl-long.585",
+      "title": "RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models",
+      "source_url": "https://aclanthology.org/2024.acl-long.585/",
+      "authors": [
+        "Cheng Niu",
+        "Yuanhao Wu",
+        "Juno Zhu",
+        "Siliang Xu",
+        "KaShun Shum",
+        "Randy Zhong",
+        "Juntong Song",
+        "Tong Zhang"
+      ],
+      "license_links": [
+        "http://creativecommons.org/licenses/by/4.0/",
+        "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "html_sha256": "3f6f8d76b5b8e1bc886ebaa4e5642321c68f28b0a60026a17343ae72baf4ce38",
+      "abstract_sha256": "8fc27d62717df0d1566e60e70036cca7db04933f0a94d5f31774e9406cecfacd",
+      "abstract_characters": 1374,
+      "modification": "HTML text decoded and whitespace collapsed; no labels added or prose rewritten"
+    },
+    {
+      "source_id": "acl:2024.tacl-1.9",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "source_url": "https://aclanthology.org/2024.tacl-1.9/",
+      "authors": [
+        "Nelson F. Liu",
+        "Kevin Lin",
+        "John Hewitt",
+        "Ashwin Paranjape",
+        "Michele Bevilacqua",
+        "Fabio Petroni",
+        "Percy Liang"
+      ],
+      "license_links": [
+        "http://creativecommons.org/licenses/by/4.0/",
+        "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "html_sha256": "2113bff62ff998a564abee5975ad1078f6fba013ad5d3d9addf9c356a98c91d2",
+      "abstract_sha256": "9597f645fa2ed241ae31cd867771e71ea15ede9d498117e1d1b409403c10aa88",
+      "abstract_characters": 995,
+      "modification": "HTML text decoded and whitespace collapsed; no labels added or prose rewritten"
+    }
+  ],
+  "summary": {
+    "deterministic": {
+      "papers": 5,
+      "field_decisions": 25,
+      "expected_present": 17,
+      "expected_absent": 8,
+      "emitted_supported": 0,
+      "correct_supported": 0,
+      "correct_missing": 8,
+      "missed_present_fields": 17,
+      "incorrect_or_insufficient_supported": 0,
+      "semantic_precision": null,
+      "semantic_recall": 0.0,
+      "field_decision_agreement": 0.32,
+      "exact_valid_spans": 0,
+      "total_spans": 0
+    },
+    "model_assisted": {
+      "papers": 5,
+      "field_decisions": 25,
+      "expected_present": 17,
+      "expected_absent": 8,
+      "emitted_supported": 15,
+      "correct_supported": 12,
+      "correct_missing": 6,
+      "missed_present_fields": 4,
+      "incorrect_or_insufficient_supported": 3,
+      "semantic_precision": 0.8,
+      "semantic_recall": 0.7058823529411765,
+      "field_decision_agreement": 0.72,
+      "exact_valid_spans": 15,
+      "total_spans": 15
+    }
+  },
+  "details": {
+    "deterministic": [
+      {
+        "source_id": "acl:2024.findings-emnlp.449",
+        "name": "BERGEN",
+        "document_digest": "sha256:1bb3c0629c9482052eca6153f6705e0adf449366607783d62e7b5fcedc0ad7ed",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Systematic evaluation and reproducible comparison of RAG components."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "The BERGEN library or benchmarking procedure."
+          },
+          "data": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "The QA evaluation setting and compared retrieval, reranking, and language model components."
+          },
+          "results": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "The abstract describes a study but gives no specific observed comparative finding."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "No explicit limitation of the authors' study is supplied."
+          }
+        },
+        "exact_valid_spans": 0,
+        "total_spans": 0,
+        "run_id": null,
+        "fallback_reason": null
+      },
+      {
+        "source_id": "acl:2024.eacl-demo.16",
+        "name": "RAGAs",
+        "document_digest": "sha256:532e30b0c860ed716a68729ae25ea0ac84d3f3d6c22c733ef4a35e43805b9008",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Reference-free assessment of RAG pipeline quality."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Metrics for retrieval context, faithfulness, and generation quality without reference annotations."
+          },
+          "data": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "No concrete evaluation dataset, sample, or task configuration is identified."
+          },
+          "results": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "The final sentence is a proposed benefit, not a measured result."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "General challenges of RAG evaluation are background, not an explicit limitation of the proposed framework."
+          }
+        },
+        "exact_valid_spans": 0,
+        "total_spans": 0,
+        "run_id": null,
+        "fallback_reason": null
+      },
+      {
+        "source_id": "acl:2024.naacl-long.20",
+        "name": "ARES",
+        "document_digest": "sha256:fc0635c9acd8ab0c0e2f373832cb84abc5062c0f6c70b5ec15c7fb7ebac763f3",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Automated evaluation of RAG relevance and faithfulness."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Synthetic training examples, fine-tuned LM judges, or prediction-powered inference."
+          },
+          "data": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Eight tasks from KILT, SuperGLUE, and AIS or the stated human-annotation evaluation setup."
+          },
+          "results": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Reported evaluation accuracy, annotation efficiency, or domain-shift effectiveness."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "Prediction error mitigation describes the method; it is not an explicit study limitation."
+          }
+        },
+        "exact_valid_spans": 0,
+        "total_spans": 0,
+        "run_id": null,
+        "fallback_reason": null
+      },
+      {
+        "source_id": "acl:2024.acl-long.585",
+        "name": "RAGTruth",
+        "document_digest": "sha256:c33903dea51b6b6e436a05613d9c7f2ffafc4721e353f926cd4e7c78a56f635a",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Measuring or analyzing hallucinations in RAG responses."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Corpus construction, case/word-level annotation, benchmarking, or detector fine-tuning."
+          },
+          "data": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "The corpus of approximately eighteen thousand generated responses and its annotations."
+          },
+          "results": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "The reported competitive small-model detection or hallucination mitigation finding."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "General hallucination risk is motivation, not a limitation of this study."
+          }
+        },
+        "exact_valid_spans": 0,
+        "total_spans": 0,
+        "run_id": null,
+        "fallback_reason": null
+      },
+      {
+        "source_id": "acl:2024.tacl-1.9",
+        "name": "Lost in the Middle",
+        "document_digest": "sha256:b5ccefbffb397023d57b6c52285d68e4c8ef93d2030c043946867ec500975168",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "How effectively language models use information across long contexts."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Analyzing model performance with different information positions or the two-task evaluation."
+          },
+          "data": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Multi-document QA and key-value retrieval tasks."
+          },
+          "results": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Position-dependent performance degradation and the beginning/end advantage."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "The evaluated models' central failure is a result, not automatically a limitation of the authors' study."
+          }
+        },
+        "exact_valid_spans": 0,
+        "total_spans": 0,
+        "run_id": null,
+        "fallback_reason": null
+      }
+    ],
+    "model_assisted": [
+      {
+        "source_id": "acl:2024.findings-emnlp.449",
+        "name": "BERGEN",
+        "document_digest": "sha256:1bb3c0629c9482052eca6153f6705e0adf449366607783d62e7b5fcedc0ad7ed",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Identifies the comparison problem addressed by the study."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Identifies the proposed reproducible benchmarking library."
+          },
+          "data": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "insufficient_specificity",
+            "reason": "Lists generic component categories but omits the QA setting that supplies concrete evaluation context."
+          },
+          "results": {
+            "expected_present": false,
+            "predicted_supported": true,
+            "verdict": "wrong_field",
+            "reason": "Describes an analysis activity, not an observed outcome."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "No explicit limitation of the authors' study is supplied."
+          }
+        },
+        "exact_valid_spans": 4,
+        "total_spans": 4,
+        "run_id": "c09f530a5ea34981b27415f95f55070b",
+        "fallback_reason": null
+      },
+      {
+        "source_id": "acl:2024.eacl-demo.16",
+        "name": "RAGAs",
+        "document_digest": "sha256:532e30b0c860ed716a68729ae25ea0ac84d3f3d6c22c733ef4a35e43805b9008",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Reference-free assessment of RAG pipeline quality."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Describes the reference-free evaluation metrics."
+          },
+          "data": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "No concrete evaluation dataset, sample, or task configuration is identified."
+          },
+          "results": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "The final sentence is a proposed benefit, not a measured result."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "General challenges of RAG evaluation are background, not an explicit limitation of the proposed framework."
+          }
+        },
+        "exact_valid_spans": 1,
+        "total_spans": 1,
+        "run_id": "c09f530a5ea34981b27415f95f55070b",
+        "fallback_reason": null
+      },
+      {
+        "source_id": "acl:2024.naacl-long.20",
+        "name": "ARES",
+        "document_digest": "sha256:fc0635c9acd8ab0c0e2f373832cb84abc5062c0f6c70b5ec15c7fb7ebac763f3",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Automated evaluation of RAG relevance and faithfulness."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Names the proposed evaluation framework and its assessment dimensions; accepted as a high-level framework description."
+          },
+          "data": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Names evaluation tasks, datasets, and annotation scale."
+          },
+          "results": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Reports effectiveness under domain shifts."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "Prediction error mitigation describes the method; it is not an explicit study limitation."
+          }
+        },
+        "exact_valid_spans": 3,
+        "total_spans": 3,
+        "run_id": "c09f530a5ea34981b27415f95f55070b",
+        "fallback_reason": null
+      },
+      {
+        "source_id": "acl:2024.acl-long.585",
+        "name": "RAGTruth",
+        "document_digest": "sha256:c33903dea51b6b6e436a05613d9c7f2ffafc4721e353f926cd4e7c78a56f635a",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Identifies the hallucination measurement objective."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Identifies the proposed corpus and word-level analysis; accepted as a high-level corpus approach."
+          },
+          "data": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "States the response corpus and approximate sample size."
+          },
+          "results": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Reports competitive hallucination detection using a fine-tuned smaller model."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": false,
+            "verdict": "correct_missing",
+            "reason": "General hallucination risk is motivation, not a limitation of this study."
+          }
+        },
+        "exact_valid_spans": 4,
+        "total_spans": 4,
+        "run_id": "c09f530a5ea34981b27415f95f55070b",
+        "fallback_reason": null
+      },
+      {
+        "source_id": "acl:2024.tacl-1.9",
+        "name": "Lost in the Middle",
+        "document_digest": "sha256:b5ccefbffb397023d57b6c52285d68e4c8ef93d2030c043946867ec500975168",
+        "fields": {
+          "research_question": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "States the model-context analysis objective and tasks."
+          },
+          "method": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Analyzing model performance with different information positions or the two-task evaluation."
+          },
+          "data": {
+            "expected_present": true,
+            "predicted_supported": false,
+            "verdict": "missed",
+            "reason": "Multi-document QA and key-value retrieval tasks."
+          },
+          "results": {
+            "expected_present": true,
+            "predicted_supported": true,
+            "verdict": "correct",
+            "reason": "Reports position-dependent performance degradation."
+          },
+          "limitations": {
+            "expected_present": false,
+            "predicted_supported": true,
+            "verdict": "wrong_field",
+            "reason": "Repeats the central finding about evaluated models; the reference protocol does not classify it as a study limitation."
+          }
+        },
+        "exact_valid_spans": 3,
+        "total_spans": 3,
+        "run_id": "c09f530a5ea34981b27415f95f55070b",
+        "fallback_reason": null
+      }
+    ]
+  },
+  "limitations": [
+    "Agent-authored criteria and agent semantic judgments; independent human review remains pending.",
+    "Five selected English abstracts from one publisher, one model run, no repeated-run confidence estimates.",
+    "No abstract explicitly states a study limitation under this rubric, so limitations recall cannot be measured.",
+    "Exact-span validity is measured separately from semantic classification; neither establishes scientific truth.",
+    "This measures extraction quality, not measured researcher time savings or full-paper comprehension.",
+    "The deterministic baseline is intentionally label-based and is not a general natural-prose extractor.",
+    "No provider receipts retained; use capture provenance rather than mode labels alone to assess model usage."
+  ]
+}

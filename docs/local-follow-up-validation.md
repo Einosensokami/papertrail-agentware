@@ -1,6 +1,51 @@
-# Local follow-up validation — 2026-11-28
+# Local validation records
 
-Environment: Windows checkout and WSL Linux (`kali-linux`) isolated snapshot. All validations ran without credentials, without `pip` / third-party packages, and with `PYTHONNOUSERSITE=1`; only test counts, exit codes, and sanitized metrics were recorded.
+The 2026-11-28 validations below used a Windows checkout and WSL Linux
+(`kali-linux`) isolated snapshot, without credentials or pip/third-party packages,
+with `PYTHONNOUSERSITE=1`. The separate 2026-11-29 model evaluation used an already
+configured session credential through the workbench; it is not an offline test.
+
+## Submission follow-up — 2026-11-29
+
+- **Current Windows Python 3.14.3 offline suite:** 164 tests in 33.037 s,
+  zero failures/errors, three host-symlink skips. Three new checks cover
+  abstract-heading removal and paragraph boundaries, semantic scoring of
+  wrong-field quotes, and undefined precision when a baseline abstains on every
+  field. This suite has not been rerun on the other historical interpreters.
+- **Controlled-worker stop during that suite:** 0.0165 s acknowledgment,
+  0.1029 s terminal/process exit. This is a controlled-worker observation,
+  separate from historical G4 timings and the real-model demo.
+- **Natural-abstract quality baseline:** five fixed ACL abstracts, 25 field
+  decisions, 17 reference-present fields. All five used model-assisted mode
+  without fallback. All 15 emitted spans passed independent exact matching;
+  12 supported their assigned field under the frozen agent-authored rubric.
+  Precision 80.0%, recall 70.6%, field-decision agreement 72%. Independent human
+  adjudication and measured time savings remain absent. See
+  [QUALITY_EVALUATION.md](QUALITY_EVALUATION.md).
+- **Autonomous run:** the five-paper run completed in 17.164 s to the observer,
+  then five duplicates with no version increase. The initial capture's browser
+  reading-list view was stale; its backend trace remains valid. A separate new
+  abstract completed in 5.120 s with a current result screen, one duplicate on
+  repeat, and contiguous terminal traces. The observer uses the actual localhost
+  API and configured provider path, without mock injection or accessing the key.
+  No provider receipt was retained. Stop was exercised after completion,
+  not during an in-flight provider request.
+- **Video verification:** existing main video 112.304 s, 1920 x 1080, audio
+  stream; new companion 13.733 s, 1920 x 1080, silent sampled screenshots at
+  measured intervals. FFprobe metadata, file hashes, and selected source frames
+  were inspected. Full audio/subtitle synchronization review is not claimed.
+- **Dependencies and scope:** source preparation and evaluation use the standard
+  library. Optional recording used already installed Selenium/Chrome/FFmpeg.
+  Six allowlisted ACL abstract pages were fetched for these two captures; no PDF
+  or new arXiv metadata request, official Trap Pack input, or official gold file
+  was accessed. Raw text, output quotes, databases, and videos remain in `var/`.
+
+Current evidence: [quality baseline](../evidence/quality-baseline.json),
+[five-paper trace](../evidence/autonomy-baseline.json),
+[companion trace](../evidence/autonomy-companion.json), and
+[video metadata](../evidence/submission-videos.json).
+
+## Historical validation — 2026-11-28
 
 ## Offline tests and isolated G1 validation
 
